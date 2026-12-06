@@ -295,3 +295,19 @@ Se han completado todas las tareas satisfactoriamente realizando el diagrama E/R
 
 ### Sprint retrospective
 La revisión de los casos de usos no nos ha supuesto modificar mucho el trabajo aunque hubiera sido mejor realizarlo en el sprint anterior.
+
+## Sprint 5
+### Sesión organizativa 6/12
+
+### Asistentes
+Hugo, Ángel, Aquiles, Rubén, Jose, Gabriel y Francisco.
+
+### Duración
+1h y 30 minutos
+### Sprint planning
+Se hará un único sprint desde el 6/12 hasta la fecha de entrega 15/12
+
+### Tareas
+ - [ ] Diseñar la interfaz gráfica *(Aquiles, Hugo, Jose y Rubén)*
+ - [ ] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Francisco y Gabriel)*
+ - [ ] Manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
