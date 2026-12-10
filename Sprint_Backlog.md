@@ -321,5 +321,5 @@ Hugo, Aquiles, Gabriel, Rubén, Francisco.
 1h y 45 minutos
 
 ### Tareas
-- [ ] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
+- [x] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
 - [ ] Crear patrones diseño *(Gabriel, Francisco)*
