@@ -315,11 +315,11 @@ Se hará un único sprint desde el 6/12 hasta la fecha de entrega 15/12
 ### Sesión de trabajo 10/12
 
 ### Asistentes
-Hugo, Aquiles, Gabriel, Rubén.
+Hugo, Aquiles, Gabriel, Rubén, Francisco.
 
 ### Duración
 1h y 45 minutos
 
 ### Tareas
 - [ ] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
-- [ ] Crear patrones diseño *(Gabriel, Rosales)*
+- [ ] Crear patrones diseño *(Gabriel, Francisco)*
