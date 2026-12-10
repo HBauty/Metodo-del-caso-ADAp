@@ -6,6 +6,7 @@ Singleton
 Prototype
 
 
+
 1. Factory Method 
 Cuya intención es: Definir una interfaz para crear objetos, pero dejar que las subclases decidan qué clase instanciar.
 
@@ -17,9 +18,13 @@ sin llenar el servicio de condicionales.
 · Creación de Notificaciones / Avisos (CU-05): Clase Notificación con un atributo tipo "String" + NotifierFactory (EmailNotifier, SMSNotifier, etc.).
 · Generación de Documentos (TipoDocumento): Para instanciar distintos documentos inmutables con cálculo de SHA-256 (PDF de factura definitiva, 
 contrato de suscripción, comprobante de operación del CU-15).
+· Para Usuarios (CU-00 y CU-02): En tu diagrama Lector tiene crearCliente(), Administrador tiene registrarLector() y Superadministrador tiene crearAdministrador(). 
+Una UsuarioFactory puede encapsular el alta según el rol solicitado.   
+· Para Documentos (CU-15 y CU-16): Una DocumentoFactory para generar contratos, PDFs de factura definitiva o comprobantes de pago calculando automáticamente su sha256.   
 
 
-Builder
+
+2. Builder
 Debidoa que su intención es separar la construcción de un objeto complejo de su representación, de modo que el mismo
 proceso de construcción pueda crear diferentes representaciones, nos viene bien para separar la cosntruccion entre cliente y su correspondiente factura.
 
@@ -28,26 +33,42 @@ datosContacto, fechaContratacion, suscripción, condicionesPagoParticulares, est
 Construirlo paso a paso con un ClienteBuilder evita constructores interminables.
 · FacturaBuilder: Factura tiene 13 atributos (incluyendo opcionales como facturaOrigen cuando es rectificativa, urlPdfAlmacenado o hashPdfSha256 
 que aún no existen en estado BORRADOR).
+· Suscripcion tiene campos opcionales como proximaEmision: Date [0..1] y rangoAnualHasta: Decimal [0..1]. 
+Con un Builder puedes construir suscripciones con rango abierto (sin límite superior) o cerrado sin hacer mil constructores sobrecargados.
 
 
-Singleton
+
+3. Singleton
 Su intención es asegurar que una clase tenga una única instancia y proporcionar un punto global de acceso a ella
 
 · ConfiguracionSistema: En el diagrama de clases, Superadministrador estan los métodos modificarConfigSistema() y configurarRecordatorios(), 
 y en el diagrama de arquitectura varios módulos (Facturación, Comunicaciones, Trabajador) necesitan leer esos parámetros globales 
 (porcentaje de IVA por defecto, días de reintento, periodicidad de avisos).
+· En tu diagrama de arquitectura aparece un Procesamiento en segundo plano con una ColaPersistente y una auditoría append-only en la base de datos. 
+Un GestorAuditoria o PlanificadorTareas suele implementarse como Singleton para centralizar el acceso desde todos los módulos (Acceso, Gestión, Facturación, Comunicaciones).
 
 
-Protopype
+
+4. Protopype
 Crear nuevos objetos copiando (clonando) una instancia existente, en lugar de instanciar clases
 directamente con new.
-
 
 · Facturas recurrentes (CU-08) y rectificativas (CU-12): Una factura mensual de una Suscripción tiene exactamente los mismos datos de 
 cliente, conceptos, moneda e IVA que la del mes anterior. Clonando la factura base (facturaAnterior.clone()) solo tienes que actualizar el 
 id, numeroFactura, fechaEmision y fechaVencimiento.
+· Cuando en el CU-13 (Actualizar la tarifa según los cobros anuales) o en RevisionAnual se aprueba un cambio de condiciones para el siguiente año, 
+puedes clonar la Suscripcion actual como historial y modificar solo cuotaMensualAcordada y proximaEmision.
 
 
+
+5. Abstract factory
+su intención es proporcionar una interfaz para crear familias de objetos relacionados o dependientes, sin especificar
+sus clases concretas.
+
+Familias de Documentación y Facturación por Región (España/UE vs. Internacional): En tu clase Cliente tienes pais, moneda y nifOIdentificadorInternacional. 
+Podrías tener una DocumentacionFiscalFactory con dos fábricas concretas (EspanyaFactory e InternacionalFactory) que creen juntas la familia coherente: 
+una Factura (con IVA español o exenta) + un Documento (plantilla legal/contrato adaptado a ese país).   
+Familias de Comunicación según el canal (Email vs. App/Sistema): Crear a la vez la Notificacion + su Documento comprobante asociado (CU-15).   
 
 
 
