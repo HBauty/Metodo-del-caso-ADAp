@@ -307,7 +307,19 @@ Hugo, Ángel, Aquiles, Rubén, Jose, Gabriel y Francisco.
 ### Sprint planning
 Se hará un único sprint desde el 6/12 hasta la fecha de entrega 15/12
 
-### Tareas
- - [ ] Diseñar la interfaz gráfica *(Aquiles, Hugo, Jose y Rubén)*
+### Tareas generales para todo el sprint
+ - [x] Diseñar la interfaz gráfica *(Aquiles, Hugo, Jose y Rubén)*
  - [ ] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Francisco y Gabriel)*
  - [ ] Manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
+
+### Sesión de trabajo 10/12
+
+### Asistentes
+Hugo, Aquiles, Gabriel, Rubén.
+
+### Duración
+1h y 45 minutos
+
+### Tareas
+- [ ] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
+- [ ] Crear patrones diseño *(Gabriel, Rosales)*
