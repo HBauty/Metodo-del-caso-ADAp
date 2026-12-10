@@ -1,0 +1,59 @@
+Patrones de diseño creacionales:
+
+Factory Method
+Builder
+Singleton
+Prototype
+
+
+1. Factory Method 
+Cuya intención es: Definir una interfaz para crear objetos, pero dejar que las subclases decidan qué clase instanciar.
+
+Permite que una clase delegue la creación de objetos a sus subclases.
+· Creación de Facturas (TipoFactura): Facturas RECURRENTE, PUNTUAL y PROPORCIONAL (casos de uso CU-08, CU-10 y CU-12). 
+Cada una tiene reglas distintas de cálculo (prorrateo de días, cuotas fijas, importes manuales). 
+Una FacturaFactory (con subclases como FacturaRecurrenteFactory, FacturaPuntualFactory, FacturaProporcionalFactory) delega la instanciación 
+sin llenar el servicio de condicionales.
+· Creación de Notificaciones / Avisos (CU-05): Clase Notificación con un atributo tipo "String" + NotifierFactory (EmailNotifier, SMSNotifier, etc.).
+· Generación de Documentos (TipoDocumento): Para instanciar distintos documentos inmutables con cálculo de SHA-256 (PDF de factura definitiva, 
+contrato de suscripción, comprobante de operación del CU-15).
+
+
+Builder
+Debidoa que su intención es separar la construcción de un objeto complejo de su representación, de modo que el mismo
+proceso de construcción pueda crear diferentes representaciones, nos viene bien para separar la cosntruccion entre cliente y su correspondiente factura.
+
+· ClienteBuilder: Tu clase Cliente tiene 14 atributos (id, nombreEmpresa, nombreComercial, razonSocial, pais, moneda, nifOIdentificadorInternacional, direccion, 
+datosContacto, fechaContratacion, suscripción, condicionesPagoParticulares, estadoFicha, etiquetas, lectorAsignadoId). 
+Construirlo paso a paso con un ClienteBuilder evita constructores interminables.
+· FacturaBuilder: Factura tiene 13 atributos (incluyendo opcionales como facturaOrigen cuando es rectificativa, urlPdfAlmacenado o hashPdfSha256 
+que aún no existen en estado BORRADOR).
+
+
+Singleton
+Su intención es asegurar que una clase tenga una única instancia y proporcionar un punto global de acceso a ella
+
+· ConfiguracionSistema: En el diagrama de clases, Superadministrador estan los métodos modificarConfigSistema() y configurarRecordatorios(), 
+y en el diagrama de arquitectura varios módulos (Facturación, Comunicaciones, Trabajador) necesitan leer esos parámetros globales 
+(porcentaje de IVA por defecto, días de reintento, periodicidad de avisos).
+
+
+Protopype
+Crear nuevos objetos copiando (clonando) una instancia existente, en lugar de instanciar clases
+directamente con new.
+
+
+· Facturas recurrentes (CU-08) y rectificativas (CU-12): Una factura mensual de una Suscripción tiene exactamente los mismos datos de 
+cliente, conceptos, moneda e IVA que la del mes anterior. Clonando la factura base (facturaAnterior.clone()) solo tienes que actualizar el 
+id, numeroFactura, fechaEmision y fechaVencimiento.
+
+
+
+
+
+
+
+
+
+
+
