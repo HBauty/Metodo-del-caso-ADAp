@@ -27,7 +27,25 @@ class Usuario #DBEAFE {
   - estadoCuenta: EstadoCuenta
   + desactivar(): void
 }
-class Rol <<Composite>> #DBEAFE {
+class Lector #DBEAFE {
+  + consultarCartera(): Set<Cliente>
+  + gestionarFicha(cliente): void
+  + crearFacturaManual(datos): void
+  + revisarDiferenciaPago(movimiento): void
+}
+class Administrador #DBEAFE {
+  + registrarLector(datos): void
+  + asignarCartera(lector, clientes): void
+  + resolverExcepcion(solicitud): void
+  + consultarInformes(periodo): Informe
+}
+class Superadministrador #DBEAFE {
+  + crearAdministrador(datos): void
+  + modificarPlantilla(cambios): void
+  + configurarRecordatorios(cambios): void
+  + actualizarConfiguracion(cambios): void
+}
+class GrupoPermisos <<Composite>> #DBEAFE {
   - nombre: String
   + permisosEfectivos(): Set<CodigoPermiso>
 }
@@ -139,8 +157,11 @@ class Incidencia #EDE9FE {
   + resolver(): void
 }
 
-Usuario "0..*" --> "0..1" Rol : rol asignado
-Usuario "0..1" -- "0..*" Cliente : lector responsable
+Usuario <|-- Lector : hereda de
+Lector <|-- Administrador : hereda de
+Administrador <|-- Superadministrador : hereda de
+Usuario "1" --> "0..1" GrupoPermisos : permisos
+Lector "0..1" -- "0..*" Cliente : lector responsable
 Cliente "1" -- "0..*" Suscripcion : acuerdos
 Cliente "1" -- "0..*" Factura : facturas
 Suscripcion "1" -- "0..*" RevisionAnual : revisión de cuota
@@ -202,6 +223,9 @@ class Sesion #DBEAFE {
 class Usuario #DBEAFE {
   - estadoCuenta: EstadoCuenta
 }
+class Lector #DBEAFE
+class Administrador #DBEAFE
+class Superadministrador #DBEAFE
 class AsignacionCliente #DBEAFE {
   - asignadoPor: Usuario
   - fechaAsignacion: DateTime
@@ -211,8 +235,9 @@ class Cliente #DCFCE7
 interface ComponentePermisos <<Composite>> #DBEAFE {
   + permisosEfectivos(): Set<CodigoPermiso>
 }
-class Rol #DBEAFE {
+class GrupoPermisos #DBEAFE {
   - nombre: String
+  + agregar(componente: ComponentePermisos): void
 }
 class Permiso #DBEAFE {
   - codigo: CodigoPermiso
@@ -235,13 +260,15 @@ GestorSesion ..> Sesion : resuelve por cookie
 Usuario "1" -- "0..*" Sesion
 AccesoFacade ..> ComponentePermisos : comprueba permiso
 AccesoFacade ..> AsignacionCliente : comprueba cartera
-Usuario "1" -- "0..*" AsignacionCliente : usuario asignado
+Lector "1" -- "0..*" AsignacionCliente : cartera asignada
 Cliente "1" -- "0..*" AsignacionCliente
-Usuario "0..*" --> "0..1" Rol
-Rol ..|> ComponentePermisos
-Permiso ..|> ComponentePermisos
-Rol "0..*" --> "0..1" Rol : rol padre
-Rol "0..*" -- "0..*" Permiso : permisos directos
+Usuario <|-- Lector : hereda de
+Lector <|-- Administrador : hereda de
+Administrador <|-- Superadministrador : hereda de
+Usuario "1" --> "0..1" GrupoPermisos : permisos
+ComponentePermisos <|.. GrupoPermisos
+ComponentePermisos <|.. Permiso
+ComponentePermisos "0..*" --o "1" GrupoPermisos : contiene
 
 ConsultaFacturaProtegida ..|> IConsultaFactura
 ConsultaFactura ..|> IConsultaFactura
@@ -250,12 +277,13 @@ ConsultaFacturaProtegida --> ConsultaFactura : delega tras autorizar
 ConsultaFacturaProtegida ..> IAcceso : sesión, permiso y cliente
 ConsultaFactura ..> ServicioDocumentos : lee el PDF guardado
 
-note bottom of Rol
-  Lector, Administrador y Superadministrador son roles.
-  El Administrador hereda de Lector y el Superadministrador
-  de Administrador. El rol une permisos propios y heredados.
+note bottom of GrupoPermisos
+  Cada rol tiene un grupo base. El del Administrador contiene
+  el del Lector y el del Superadministrador el del Administrador.
+  Se pueden añadir permisos sueltos, como la facturación manual
+  (FR16). Un Usuario sin rol es un alta pendiente (CU-00).
   El lector opera sobre su cartera. El Superadministrador
-  tiene alcance global. IAcceso comprueba el rol y el cliente.
+  tiene alcance global. IAcceso comprueba permiso y cliente.
 end note
 
 note bottom of GestorSesion
@@ -267,6 +295,7 @@ end note
 
 ' EstadoCuenta = PENDIENTE, ACTIVA, SUSPENDIDA, BAJA.
 ' CU-02: el Administrador asigna Lector. El Superadministrador asigna Administrador.
+' Asignar o cambiar el rol sustituye la subclase del usuario conservando su id, cartera e historial.
 ' Las asignaciones se auditan. CU-16 comprueba acceso antes de devolver datos o bytes.
 @enduml
 
