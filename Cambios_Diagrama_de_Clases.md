@@ -2,7 +2,7 @@
 
 **Grupo Arquímedes · Sprint 5**
 
-La propuesta parte de la vista general de [clases](Diagrama_de_Clases.puml) y de las API del [diagrama de arquitectura](Diagrama_de_Arquitectura.puml). Los bloques PlantUML son vistas parciales para integrar en el UML. Las operaciones indican los contratos de las nuevas clases. El [catálogo de patrones](Patrones_de_Diseño.md) explica cuándo conviene incorporar cada ampliación.
+Los bloques PlantUML son vistas parciales para una futura actualización del diagrama de clases. Las operaciones indican los contratos propuestos. Los patrones creacionales y estructurales se han contrastado con los casos de uso y requisitos vigentes. [Diagrama de clases](Diagrama_de_Clases.puml) · [Arquitectura](Diagrama_de_Arquitectura.puml) · [Catálogo de patrones](Patrones_de_Diseño.md).
 
 ## 1. Facturación y documentos
 
@@ -15,6 +15,7 @@ La propuesta parte de la vista general de [clases](Diagrama_de_Clases.puml) y de
 | `pausarSeguimiento(...)`, `actualizarEstadoCobro()` | Mantener `pausarSeguimiento(motivo, hasta)` y añadir `reanudarSeguimiento()` y `marcarPagada()`. Modelar motivo y fecha de revisión aparte. La pausa por disputa exige ambos valores. Una suspensión manual del CU-05 puede continuar hasta la reanudación. La diferencia de importe se deduce de los movimientos en `DISCREPANCIA`. |
 | `calcular()`, `generarPdfEstandar()`, `enviarPorEmail()`, `registrarIncidenciaEntrega()` | Trasladar el cálculo a `EstrategiaCalculoFactura`, el PDF a `ServicioDocumentos`, y el envío y sus incidencias a `ServicioComunicaciones`. `Factura` conserva las transiciones de emisión y cobro. |
 | `numeroFactura`, `facturaOrigen`, `urlPdfAlmacenado`, `hashPdfSha256` | El número es opcional mientras hay borrador. Representar el origen como asociación reflexiva opcional, obligatoria para rectificativas. Sustituir URL y hash duplicados por la asociación a `Documento`, obligatoria desde la emisión. |
+| Moneda de la factura | Representar `Factura.moneda` como dato de dominio fijado al emitir. Para conciliar una factura histórica, recuperar la moneda original del documento emitido si consta de forma verificable. Si se desconoce, dejar el cobro para revisión. |
 
 ### Clases y contratos
 
@@ -33,7 +34,9 @@ package Facturacion {
   class FacturacionFacade
   class ServicioFacturacion
   class FacturaBuilder
-  class Factura
+  class Factura {
+    - moneda: String
+  }
   class SolicitudAprobacion
   interface EstrategiaCalculoFactura
   class CalculoRecurrente
@@ -90,6 +93,7 @@ ServicioDocumentos ..> Documento
 | Elemento | Cambio concreto |
 | --- | --- |
 | `MovimientoPago` y `PasarelaPagos` (Adapter) | Quitar `conectarPasarela()` y mover la comparación de importes a `ServicioConciliacion`. Representar ID externo, pasarela, fecha, moneda, importe y `estadoConciliacion {PENDIENTE, CONCILIADO, DISCREPANCIA}`. `PasarelaPagos.consultarMovimientos(desde, hasta)` devuelve movimientos normalizados. `StripeAdapter` realiza la consulta y traduce sus datos. Un movimiento se vincula como máximo a una factura. |
+| `FabricaConciliacionMoneda` (Abstract Factory) | `ServicioConciliacion` selecciona la fábrica registrada para el código de moneda del movimiento. La fábrica ofrece `crearNormalizador(): NormalizadorImporte` y `crearRegla(): ReglaConciliacion`. Por ejemplo, `FabricaConciliacionEUR` crea ambos productos para EUR. `NormalizadorImporte.normalizar(importe): Decimal` valida la precisión admitida sin redondear una diferencia. `ReglaConciliacion.coincide(movimiento, factura): Boolean` exige la misma moneda y el mismo importe. Una moneda distinta o no admitida queda para revisión. |
 | `Notificación`, `IntentoEnvio` y `Incidencia` | Tipar `Notificación.tipo` y añadir `estadoEntrega {PENDIENTE, ENVIADA, ENTREGADA, FALLIDA}`, destinatario e identificador. Cada intento registra fecha, respuesta e ID externo. Una incidencia de entrega referencia la notificación. Una incidencia de pago puede referenciar el movimiento. La asociación con facturas permite varias en avisos de deuda y ninguna en avisos internos sin factura. |
 | `IComunicaciones` y `ProveedorCorreo` (Facade y Adapter) | `ComunicacionesFacade` implementa `IComunicaciones` y delega `prepararAvisoFactura(idFactura)`, `enviarPendiente(idNotificacion)` y `reintentarEntrega(idIncidencia)` en `ServicioComunicaciones`. El servicio prepara avisos, registra intentos y gestiona incidencias. `ProveedorCorreo.enviar(mensaje, claveIdempotencia): ResultadoEnvio` y `consultarEstado(idExterno): EstadoProveedor` encapsulan el proveedor. `CorreoAdapter` traduce aceptación, fallo y confirmación de entrega. |
 | `PagoConfirmado` (Observer) | `ServicioConciliacion` asocia el movimiento a la factura y registra `PagoConfirmado(idEvento, idFactura, idMovimiento, ocurridoEn)` en la transacción que confirma el pago. `PublicadorEventos` entrega los eventos persistidos a `ObservadorPago.alConfirmar(evento)` y registra el procesamiento por suscriptor. `DetenerRecordatorios` cancela los avisos pendientes de esa factura. `NotificarPago` registra la confirmación al cliente y el aviso al responsable, con deduplicación por evento y destinatario. |
@@ -100,6 +104,15 @@ ServicioDocumentos ..> Documento
 interface PasarelaPagos
 class StripeAdapter
 class ServicioConciliacion
+interface FabricaConciliacionMoneda {
+  + crearNormalizador(): NormalizadorImporte
+  + crearRegla(): ReglaConciliacion
+}
+class FabricaConciliacionEUR
+interface NormalizadorImporte
+interface ReglaConciliacion
+class NormalizadorImporteEUR
+class ReglaConciliacionEUR
 class MovimientoPago
 class Factura
 class PagoConfirmado
@@ -126,6 +139,14 @@ class ColaPersistente
 
 StripeAdapter ..|> PasarelaPagos
 ServicioConciliacion --> PasarelaPagos
+ServicioConciliacion --> "1..*" FabricaConciliacionMoneda : selecciona por código
+FabricaConciliacionEUR ..|> FabricaConciliacionMoneda
+FabricaConciliacionMoneda ..> NormalizadorImporte : crea
+FabricaConciliacionMoneda ..> ReglaConciliacion : crea
+FabricaConciliacionEUR ..> NormalizadorImporteEUR : crea
+FabricaConciliacionEUR ..> ReglaConciliacionEUR : crea
+NormalizadorImporteEUR ..|> NormalizadorImporte
+ReglaConciliacionEUR ..|> ReglaConciliacion
 ServicioConciliacion ..> PagoConfirmado : registra
 Factura "0..1" <-- "0..*" MovimientoPago : concilia
 PublicadorEventos ..> PagoConfirmado
@@ -158,36 +179,53 @@ Trabajador ..> ComandoTrabajo : ejecuta
 
 1. **Emisión y envío.** Guardar número, factura, PDF, auditoría de emisión y trabajo de envío en la misma transacción de base de datos. El trabajador contacta al proveedor después de confirmar esa transacción. Esta es la interpretación propuesta para la nota de arquitectura sobre emisión y envío. Si falla el correo, se conserva la factura y se gestiona CU-17 con la notificación y el PDF existentes.
 2. **Reanudación de trabajos.** Imponer unicidad para la emisión recurrente por suscripción y periodo, incluida la cuota inicial. Usar una clave por notificación para cada intento lógico de envío. Si se desconoce el resultado de un intento, consultar su estado o reutilizar la clave del proveedor antes de repetirlo. Un reenvío tras fallo confirmado crea un intento nuevo. Usar el ID del evento y el destinatario para deduplicar las confirmaciones de pago.
-3. **Conciliación y recordatorios.** Identificar movimientos por pasarela e ID externo. Confirmar el pago solo si el movimiento se asocia a la factura correcta y coincide en moneda e importe al céntimo. Registrar una discrepancia conservando la deuda si el importe difiere. El trabajador vuelve a comprobar cobro y suspensión justo antes del envío de cada recordatorio. La pausa de suscripción afecta a la emisión recurrente y conserva el seguimiento de deudas previas.
+3. **Conciliación y recordatorios.** Identificar movimientos por pasarela e ID externo. Confirmar el pago si corresponde a la factura y coincide en moneda e importe exacto. Registrar discrepancias conservando la deuda. Las fábricas se limitan a monedas cuyos importes se pueden representar exactamente con `DECIMAL(12,2)`, como prevé el E/R actual. El trabajador vuelve a comprobar cobro y suspensión justo antes del envío de cada recordatorio. La pausa de suscripción afecta a la emisión recurrente y conserva el seguimiento de deudas previas.
 4. **Entrega de correo.** La aceptación del proveedor registra `ENVIADA` y cuenta para medir NFR1. La confirmación de entrega registra `ENTREGADA` y permite cerrar la incidencia. Un fallo confirmado registra `FALLIDA` y activa CU-17. La espera de confirmación por sí sola mantiene el estado `ENVIADA`.
 
-## 3. Acceso y consulta de PDF
+## 3. Acceso y consultas
 
-- **Roles por asociación.** Sustituir las tres flechas «hereda de» por `Usuario "0..*" --> "0..1" Rol`, `Rol "0..*" --> "0..1" Rol : rol padre` y una asociación de muchos a muchos entre `Rol` y `Permiso`. Los roles Lector, Administrador y Superadministrador pasan a ser registros de `Rol`. La jerarquía se expresa con el rol padre. El rol opcional permite representar una cuenta pendiente de asignación (CU-00).
+- **Roles por asociación (Composite).** La futura vista sustituye las flechas «hereda de» entre las clases actuales por una asociación opcional de `Usuario` con `Rol`. Lector, Administrador y Superadministrador se representan como roles, igual que en el E/R. `ComponentePermisos.permisosEfectivos(): Set<CodigoPermiso>` es la operación común. `Permiso` devuelve su propio código. `Rol` reúne los permisos directos y los efectivos de su rol padre. El Administrador tiene como padre a Lector, y el Superadministrador a Administrador. La jerarquía es acíclica y el conjunto elimina permisos duplicados. El rol opcional representa altas pendientes de asignación (CU-00).
+- **Autorización por rol y cartera.** `IAcceso` consulta los permisos efectivos del rol y comprueba el alcance sobre el cliente según las reglas vigentes. `AsignacionCliente` representa la cartera. En la asignación de rol, el Administrador puede asignar Lector y el Superadministrador puede asignar Administrador. El cambio queda auditado (CU-01, CU-02 y FR1–FR2).
 - **Usuarios y cartera.** Sustituir `contraseña` y `activo` en `Usuario` por `contrasenaHash` y `estadoCuenta {PENDIENTE, ACTIVA, SUSPENDIDA, BAJA}`. `IAcceso` concentra autenticación, permisos y gestión de usuarios. Añadir `AsignacionCliente` para representar permisos de cartera y distinguirlos del lector responsable de avisos (`Cliente.lectorAsignadoId`). `GestionFacade` implementa `IGestion` y delega el alta, edición y baja lógica de clientes en el servicio de gestión. Mover `crearFacturaManual` a `IFacturacion` y `aprobarFactura` al servicio que resuelve `SolicitudAprobacion`. `IGestion.actualizarConfiguracion(actor, cambios)` exige autorización de Superadministrador y registra el cambio.
+- **`GestorSesion` (Singleton).** Añadir una instancia por proceso del servidor, con constructor privado y `getInstance()`. `AccesoFacade` le pasa el token de la cookie de cada petición y `resolverSesion(tokenCookie): Sesion [0..1]` consulta la sesión asociada. `Sesion` pertenece a un `Usuario` y registra su vencimiento e invalidación. Si falta la cookie o la sesión está vencida o invalidada, la operación requiere autenticación. Al desactivar una cuenta se invalidan de inmediato todas sus sesiones (FR4).
 - **Proxy de consulta.** Añadir `IConsultaFactura` con `consultar(actor, idFactura): DetalleFactura` y `descargarPdf(actor, idFactura): Binary`. Registrar `ConsultaFacturaProtegida` como entrada de consulta para la web. El proxy llama a `IAcceso` para validar sesión, permiso y visibilidad del cliente de la factura. `ConsultaFactura` ejecuta la lectura y delega la descarga en `ServicioDocumentos.leerVerificado`. Los módulos internos conservan sus propios contratos autorizados.
 
 ```plantuml
 @startuml
 class Usuario
+interface ComponentePermisos {
+  + permisosEfectivos(): Set<CodigoPermiso>
+}
 class Rol
 class Permiso
 class AsignacionCliente
 class Cliente
 interface IAcceso
 class AccesoFacade
+class GestorSesion <<Singleton>> {
+  - GestorSesion()
+  {static} + getInstance(): GestorSesion
+  + resolverSesion(tokenCookie): Sesion [0..1]
+}
+class Sesion
 interface IConsultaFactura
 class ConsultaFacturaProtegida
 class ConsultaFactura
 class ServicioDocumentos
 
 Usuario "0..*" --> "0..1" Rol : rol asignado
+Rol ..|> ComponentePermisos
+Permiso ..|> ComponentePermisos
 Rol "0..*" --> "0..1" Rol : rol padre
-Rol "0..*" -- "0..*" Permiso : concede
+Rol "0..*" -- "0..*" Permiso : permisos directos
 Usuario "1" -- "0..*" AsignacionCliente : usuario asignado
 Cliente "1" -- "0..*" AsignacionCliente : cartera
 Cliente "0..*" --> "0..1" Usuario : responsable
 AccesoFacade ..|> IAcceso
+AccesoFacade ..> ComponentePermisos : consulta permisos efectivos
+AccesoFacade --> GestorSesion : consulta la sesión de la petición
+GestorSesion ..> Sesion : resuelve por token
+Usuario "1" -- "0..*" Sesion
 ConsultaFacturaProtegida ..|> IConsultaFactura
 ConsultaFactura ..|> IConsultaFactura
 ConsultaFacturaProtegida --> IConsultaFactura : delega en ConsultaFactura
@@ -196,29 +234,28 @@ ConsultaFactura ..> ServicioDocumentos : lee PDF original
 @enduml
 ```
 
+### Recorrido de facturas y clientes (Iterator)
+
+- Añadir `RepositorioFacturas.iterar(filtro, alcance): Iterator<Factura>` y `RepositorioClientes.iterar(filtro, alcance): Iterator<Cliente>`. Los servicios obtienen el alcance autorizado mediante `IAcceso`. Cada repositorio aplica ese alcance y los filtros al consultar la base de datos.
+- Ambos repositorios devuelven un `IteradorPaginado<T>`. `hasNext()` comprueba si quedan elementos y `next()` devuelve el siguiente. El iterador solicita otro lote al agotar el actual y continúa desde la última clave, con un orden estable y el identificador como desempate.
+- Gestión usa el iterador de clientes en la búsqueda de fichas (CU-06 y FR10). Facturación usa el de facturas en los listados y en la exportación ZIP por periodo (FR28). El exportador recupera los PDF ya almacenados según recorre las facturas.
+
 ## 4. Ampliaciones del diagrama por necesidad
 
 | Patrón | Cambio en el UML si se incorpora |
 | --- | --- |
 | Builder para clientes | Añadir `ClienteBuilder.construir(): Cliente` y dependencias desde el alta manual y el importador CSV. Suscripción y contrato tienen su propio flujo CU-07. |
-| Factory Method | Añadir `CreadorFactura` abstracta con `crearBorrador(datos): Factura` y creadores concretos únicamente para los flujos cuya creación realmente difiera. Cada creador puede usar `FacturaBuilder`. |
-| Abstract Factory | Introducir `FabricaDocumentacionFiscal` con `crearValidador()` y `crearPlantillaPdf()`. Cada fábrica concreta crea ambos productos de un régimen fiscal confirmado. |
-| Singleton | Añadir `ConfiguracionSistema` con acceso a valores persistidos. Si se justifica una caché única por proceso, modelar constructor privado, instancia estática y `getInstance()`, con invalidación tras cambios. |
 | Prototype | Añadir `PlantillaBorrador.copiar(): PlantillaBorrador` para duplicar datos reutilizables. La copia alimenta `FacturaBuilder` y el servicio vuelve a validar los datos vigentes. |
-| Composite | Añadir `EntradaExportacion.escribir(zip)`, `ArchivoExportacion` y `CarpetaExportacion`, con composición de cero o más entradas en cada carpeta. |
-| Decorator | Añadir `CorreoConMetricas`, que implementa `ProveedorCorreo` y envuelve otra instancia de la misma interfaz. Mantener el historial e intentos en Comunicaciones. |
-| Bridge | Añadir `Aviso` abstracta con `CanalEnvio` como dependencia. Dibujar especializaciones `AvisoFactura` y `AvisoImpago`, y adaptaciones de `CanalEnvio` para cada canal admitido. |
-| Template Method | Añadir `GeneradorPdf` abstracta con `generar(datos): Documento` como secuencia fija y pasos protegidos de validación y renderizado. Especializar en `GeneradorPdfFactura` y `GeneradorPdfComprobante`. |
 | Mediator | Extraer `CoordinadorEmision` tras `IFacturacion` si se repite el flujo. Aprobaciones, Facturación y Comunicaciones colaboran a través del coordinador para ese flujo. |
-| Iterator | Añadir `ConsultaFacturasPeriodo.iterar(periodo): Iterator<Factura>` y usarlo desde el exportador ZIP. Definir orden estable para el recorrido por lotes. |
 
 ## 5. Orden de implementación y comprobaciones
 
 | Orden | Cambio | Comprobación |
 | --- | --- | --- |
 | 1 | Alinear entidades, enums y multiplicidades con el E/R. Incorporar Builder y Strategy. | Distinguir cuota inicial prorrateada, mensual ordinaria, factura puntual y rectificativa vinculada. |
-| 2 | Incorporar State, aprobación y servicio documental detrás de `IFacturacion`. Exponer la consulta protegida y vincularla a `IAcceso`. | Bloquear la emisión sin datos fiscales o aprobación y la edición de una factura emitida. Verificar acceso por cartera y la igualdad del hash de los PDF almacenado, enviado y descargado. |
+| 2 | Incorporar State, aprobación y servicio documental detrás de `IFacturacion`. Vincular la consulta protegida con `IAcceso`, `GestorSesion` y la jerarquía de roles del Composite. | Verificar herencia de permisos, alcance de cartera, asignación autorizada de roles e invalidación de sesiones al desactivar la cuenta. Bloquear la emisión sin datos fiscales o aprobación y la edición de una factura emitida. Comparar el hash de los PDF almacenado, enviado y descargado. |
 | 3 | Conectar adaptadores y comandos a la cola. | Reiniciar durante una emisión y comprobar que se conserva una sola factura y un solo número. Simular aceptación del correo, fallo confirmado y reenvío sobre la misma factura. |
-| 4 | Incorporar conciliación y suscriptores de `PagoConfirmado`. | Reprocesar un movimiento exacto sin duplicar la confirmación. Verificar que se detienen los avisos de esa factura y que una diferencia conserva la deuda. |
+| 4 | Incorporar la fábrica por moneda, la conciliación y los suscriptores de `PagoConfirmado`. | Conciliar un pago exacto en la moneda de la factura y reprocesarlo sin duplicar la confirmación. Verificar que una moneda distinta o una diferencia de importe conserva la deuda. |
+| 5 | Incorporar Iterator a los repositorios de facturas y clientes. | Recorrer varios lotes de ambas entidades sin saltos ni duplicados. Comprobar que se aplican los filtros y permisos en cada lote, y que el ZIP incluye las facturas del periodo solicitado. |
 
 

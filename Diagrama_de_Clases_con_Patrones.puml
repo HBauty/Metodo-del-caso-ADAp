@@ -1,0 +1,825 @@
+@startuml TurbineH_clases_01_general
+' TurbineH · Grupo Arquímedes · Sprint 5
+' Un modelo con una vista general y seis vistas de detalle en este archivo.
+' Las clases repetidas conservan su identidad. Cada vista muestra los miembros pertinentes.
+' Referencias: Patrones_de_Diseño.md, Cambios_Diagrama_de_Clases.md, casos de uso,
+' requisitos, arquitectura y modelos E/R del proyecto. UTF-8.
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Vista general de clases
+
+class Usuario #DBEAFE {
+  - id: UUID
+  - nombre: String
+  - emailCorporativo: String
+  - contrasenaHash: String
+  - estadoCuenta: EstadoCuenta
+  + desactivar(): void
+}
+class Rol <<Composite>> #DBEAFE {
+  - nombre: String
+  + permisosEfectivos(): Set<CodigoPermiso>
+}
+class Cliente #DCFCE7 {
+  - id: UUID
+  - nombreEmpresa: String
+  - nombreComercial: String
+  - razonSocial: String
+  - pais: String
+  - moneda: String
+  - nifOIdentificadorInternacional: String
+  - direccion: String
+  - datosContacto: String
+  - fechaContratacion: Date
+  - condicionesPagoParticulares: String
+  - estadoFicha: EstadoFicha
+  - etiquetas: Set<String>
+  - version: Integer
+  + asociarDocumentoExterno(doc): void
+  + solicitarBaja(fecha): void
+  + confirmarBajaLogica(fecha): void
+  + reactivarFicha(): void
+  + agregarEtiqueta(etiqueta): void
+}
+class "Suscripción" as Suscripcion #FFEDD5 {
+  - id: UUID
+  - fechaInicio: Date
+  - tarifaId: UUID
+  - comercialId: UUID
+  - cuotaMensualAcordada: Decimal
+  - rangoAnualDesde: Decimal
+  - rangoAnualHasta: Decimal
+  - condicionesPago: String
+  - estado: EstadoSuscripcion
+  - proximaEmision: Date [0..1]
+  + pausar(motivo, inicio, retornoPrevisto): void
+  + reactivar(fecha): void
+  + cancelar(fecha, motivo, actor): void
+  + vincularContrato(doc): void
+}
+class RevisionAnual #FFEDD5 {
+  - ingresosCobradosAnio: Decimal
+  - cuotaPropuesta: Decimal
+  - decision: DecisionRevision
+  - efectivaDesde: Date [0..1]
+  - fechaResolucion: Date [0..1]
+  - resueltaPor: Usuario [0..1]
+  - motivo: String [0..1]
+  + resolver(actor, decision, cuota, fechaEfectiva, motivo): void
+}
+class Factura #FCE7F3 {
+  - id: UUID
+  - numeroFactura: String [0..1]
+  - concepto: String
+  - periodoFacturado: Date
+  - fechaEmision: Date
+  - fechaVencimiento: Date
+  - tipoFactura: TipoFactura
+  - prorrateada: Boolean
+  - moneda: String [0..1]
+  - importes: ImportesFactura
+  - estadoEmision: EstadoEmision
+  - estadoCobro: EstadoCobro
+  - motivoPausaSeguimiento: String [0..1]
+  - seguimientoPausadoHasta: Date [0..1]
+  / diferenciaPendiente: Boolean
+  + editar(cambios): void
+  + emitir(datosEmision, pdf): void
+  + marcarPagada(): void
+  + pausarSeguimiento(motivo, hasta: Date [0..1]): void
+  + reanudarSeguimiento(): void
+}
+class MovimientoPago #FCE7F3 {
+  - id: UUID
+  - pasarela: String
+  - idExterno: String
+  - fechaOperacion: DateTime
+  - moneda: String
+  - importe: Decimal
+  - estadoConciliacion: EstadoConciliacion
+}
+class Documento <<inmutable>> #FEF3C7 {
+  - id: UUID
+  - tipo: TipoDocumento
+  - uriAlmacenamiento: String
+  - sha256: String
+  - fechaCreacion: DateTime
+  + verificarIntegridad(bytes: Binary): Boolean
+}
+class "Notificación" as Notificacion #EDE9FE {
+  - id: UUID
+  - tipo: TipoNotificacion
+  - destinatario: String
+  - asunto: String
+  - texto: String
+  - idioma: String
+  - estadoEntrega: EstadoEntrega
+  - fechaCreacion: DateTime
+  - fechaEntrega: DateTime [0..1]
+  + estaEntregada(): Boolean
+}
+class Incidencia #EDE9FE {
+  - id: UUID
+  - tipo: TipoIncidencia
+  - descripcion: String
+  - estado: EstadoIncidencia
+  - proximoReintento: DateTime [0..1]
+  - resueltaEn: DateTime [0..1]
+  + resolver(): void
+}
+
+Usuario "0..*" --> "0..1" Rol : rol asignado
+Usuario "0..1" -- "0..*" Cliente : lector responsable
+Cliente "1" -- "0..*" Suscripcion : acuerdos
+Cliente "1" -- "0..*" Factura : facturas
+Suscripcion "1" -- "0..*" RevisionAnual : revisión de cuota
+Suscripcion "0..1" -- "0..*" Factura : origen recurrente
+Factura "0..*" --> "0..1" Factura : original rectificada
+Factura "0..1" -- "0..*" MovimientoPago : cobros individuales
+Factura "0..1" --> "0..1" Documento : PDF definitivo
+Suscripcion "0..*" -- "0..*" Documento : contratos
+Cliente "1" -- "0..*" Documento : titular
+Factura "0..*" -- "0..*" Notificacion : facturas comunicadas
+Notificacion "0..1" -- "0..*" Incidencia : fallo de entrega
+MovimientoPago "0..1" -- "0..*" Incidencia : incidencia de pago
+
+' Cada ficha puede conservar acuerdos históricos. Solo uno puede estar vigente.
+' El PDF y la numeración son obligatorios desde la emisión.
+' La moneda se fija al emitir. Si no consta en el documento histórico, el pago queda para revisión.
+' Las solicitudes de aprobación y los comprobantes se detallan en la vista de emisión.
+@enduml
+
+@startuml TurbineH_clases_02_acceso
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Acceso, roles y consulta protegida
+
+interface IAcceso #DBEAFE {
+  + registrarEmpleado(nombre, email, clave): UUID
+  + iniciarSesion(email, clave): Sesion
+  + actualizarEmpleado(actor, idUsuario, cambios): void
+  + asignarRolYCartera(actor, idUsuario, rol, clientes): void
+  + desactivarCuenta(actor, idUsuario): void
+  + autorizar(actor, permiso, idCliente): void
+  + alcanceAutorizado(actor, permiso): AlcanceConsulta
+}
+class AccesoFacade <<Facade>> #DBEAFE
+class GestorSesion <<Singleton>> #DBEAFE {
+  - {static} instancia: GestorSesion
+  - GestorSesion()
+  + {static} getInstance(): GestorSesion
+  + crearSesion(usuario): Sesion
+  + resolverSesion(tokenCookie): Sesion [0..1]
+  + invalidarSesiones(idUsuario): void
+}
+class Sesion #DBEAFE {
+  - id: UUID
+  - venceEn: DateTime
+  - invalidadaEn: DateTime [0..1]
+}
+class Usuario #DBEAFE {
+  - estadoCuenta: EstadoCuenta
+}
+class AsignacionCliente #DBEAFE {
+  - asignadoPor: Usuario
+  - fechaAsignacion: DateTime
+  - activa: Boolean
+}
+class Cliente #DCFCE7
+interface ComponentePermisos <<Composite>> #DBEAFE {
+  + permisosEfectivos(): Set<CodigoPermiso>
+}
+class Rol #DBEAFE {
+  - nombre: String
+}
+class Permiso #DBEAFE {
+  - codigo: CodigoPermiso
+  - activo: Boolean
+}
+interface IConsultaFactura #FCE7F3 {
+  + consultar(actor, idFactura): DetalleFactura
+  + descargarPdf(actor, idFactura): Binary
+}
+class ConsultaFacturaProtegida <<Proxy>> #FCE7F3
+class ConsultaFactura #FCE7F3
+class FacturacionFacade <<Facade>> #FCE7F3
+class ServicioDocumentos #FEF3C7 {
+  + leerVerificado(idDocumento): Binary
+}
+
+AccesoFacade ..|> IAcceso
+AccesoFacade --> GestorSesion
+GestorSesion ..> Sesion : resuelve por cookie
+Usuario "1" -- "0..*" Sesion
+AccesoFacade ..> ComponentePermisos : comprueba permiso
+AccesoFacade ..> AsignacionCliente : comprueba cartera
+Usuario "1" -- "0..*" AsignacionCliente : usuario asignado
+Cliente "1" -- "0..*" AsignacionCliente
+Usuario "0..*" --> "0..1" Rol
+Rol ..|> ComponentePermisos
+Permiso ..|> ComponentePermisos
+Rol "0..*" --> "0..1" Rol : rol padre
+Rol "0..*" -- "0..*" Permiso : permisos directos
+
+ConsultaFacturaProtegida ..|> IConsultaFactura
+ConsultaFactura ..|> IConsultaFactura
+FacturacionFacade --> ConsultaFacturaProtegida : consulta o descarga
+ConsultaFacturaProtegida --> ConsultaFactura : delega tras autorizar
+ConsultaFacturaProtegida ..> IAcceso : sesión, permiso y cliente
+ConsultaFactura ..> ServicioDocumentos : lee el PDF guardado
+
+note bottom of Rol
+  Lector, Administrador y Superadministrador son roles.
+  El Administrador hereda de Lector y el Superadministrador
+  de Administrador. El rol une permisos propios y heredados.
+  El lector opera sobre su cartera. El Superadministrador
+  tiene alcance global. IAcceso comprueba el rol y el cliente.
+end note
+
+note bottom of GestorSesion
+  Una instancia por proceso. Cada petición aporta su cookie.
+  El alta corporativa queda PENDIENTE de asignación de rol.
+  Solo una cuenta ACTIVA inicia sesión. La desactivación
+  invalida de inmediato todas sus sesiones.
+end note
+
+' EstadoCuenta = PENDIENTE, ACTIVA, SUSPENDIDA, BAJA.
+' CU-02: el Administrador asigna Lector. El Superadministrador asigna Administrador.
+' Las asignaciones se auditan. CU-16 comprueba acceso antes de devolver datos o bytes.
+@enduml
+
+@startuml TurbineH_clases_03_gestion
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Gestión de clientes y consultas por lotes
+
+interface IGestion #DCFCE7 {
+  + crearCliente(actor, datos): UUID
+  + editarCliente(actor, idCliente, cambios, version): void
+  + buscarClientes(actor, filtro, cursor): Pagina<Cliente>
+  + reactivarFicha(actor, idCliente): void
+  + registrarAcuerdo(actor, datos, contrato): UUID
+  + pausarSuscripcion(actor, id, motivo, inicio, retornoPrevisto): void
+  + tramitarBaja(actor, idCliente): void
+  + resolverRevisionAnual(actor, idRevision, decision, condiciones): void
+  + consultarInformes(actor, periodo): Informe
+  + actualizarConfiguracion(actor, cambios): void
+}
+class GestionFacade <<Facade>> #DCFCE7
+class ServicioGestion #DCFCE7
+class Cliente #DCFCE7
+class Contacto #DCFCE7 {
+  - nombre: String
+  - email: String
+  - telefono: String [0..1]
+  - tipo: TipoContacto
+  - idioma: String
+  - activo: Boolean
+}
+class "Suscripción" as Suscripcion #FFEDD5
+class PausaSuscripcion #FFEDD5 {
+  - motivo: String
+  - inicio: Date
+  - retornoPrevisto: Date [0..1]
+  - retornoReal: Date [0..1]
+  - solicitadaPor: Usuario
+}
+class RevisionAnual #FFEDD5
+interface IConsultaDeudas #FCE7F3 {
+  + consultarPendientes(idCliente): List<Factura>
+}
+interface IAcceso #DBEAFE
+class ServicioFacturacion #FCE7F3 {
+  + listarFacturas(actor, filtro, cursor): Pagina<Factura>
+  + exportarPeriodo(actor, periodo): Binary
+}
+class RepositorioClientes #DCFCE7 {
+  + iterar(filtro, alcance): Iterator<Cliente>
+}
+class RepositorioFacturas #FCE7F3 {
+  + iterar(filtro, alcance): Iterator<Factura>
+}
+interface "Iterator<T>" as Iterator {
+  + hasNext(): Boolean
+  + next(): T
+}
+class "IteradorPaginado<T>" as IteradorPaginado <<Iterator>> {
+  - ultimaClave: ClaveOrden
+  - loteActual: List<T>
+  - cargarSiguienteLote(): void
+}
+
+GestionFacade ..|> IGestion
+GestionFacade --> ServicioGestion
+ServicioGestion ..> IAcceso : valida alcance
+ServicioFacturacion ..> IAcceso : valida alcance
+ServicioGestion ..> IConsultaDeudas : tramita baja
+ServicioGestion ..> Cliente
+Cliente "1" -- "0..*" Contacto
+ServicioGestion ..> Suscripcion
+Suscripcion "1" -- "0..*" PausaSuscripcion
+Suscripcion "1" -- "0..*" RevisionAnual
+ServicioGestion ..> RepositorioClientes
+ServicioFacturacion ..> RepositorioFacturas
+RepositorioClientes ..> IteradorPaginado : crea para clientes
+RepositorioFacturas ..> IteradorPaginado : crea para facturas
+IteradorPaginado ..|> Iterator
+
+note bottom of Suscripcion
+  ACTIVA, PAUSADA o CANCELADA. La pausa detiene las nuevas
+  cuotas y conserva las deudas anteriores. La baja detiene
+  la recurrencia. Con deudas, se avisa al cliente y la ficha queda
+  PENDIENTE_BAJA. Al liquidarlas se registra la BAJA lógica.
+end note
+
+note bottom of IteradorPaginado
+  Cada consulta a la base de datos aplica filtro y alcance.
+  El iterador continúa tras la última clave con el ID como
+  desempate. La web recibe una página. El exportador recorre
+  los lotes del periodo y utiliza los PDF guardados.
+end note
+
+' FR6 permite desconocer el retorno previsto. El E/R lo declara obligatorio en PAUSA_SUSCRIPCION.
+' EstadoFicha = ACTIVO, PENDIENTE_BAJA, BAJA.
+' DecisionRevision = PENDIENTE, ACEPTADA, RECHAZADA, AJUSTADA.
+' Con decisión ACEPTADA o AJUSTADA, la cuota se aplica desde la fecha efectiva.
+' Un acuerdo fuera de política espera aprobación antes de activar la facturación.
+' IGestion restringe informes a administración y cambios de plantilla/configuración a Superadministrador.
+@enduml
+
+@startuml TurbineH_clases_04_preparacion
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Preparación y cálculo de facturas
+
+class ServicioFacturacion #FCE7F3
+class FacturaBuilder <<Builder>> #FCE7F3 {
+  + conCliente(cliente): FacturaBuilder
+  + conConcepto(concepto): FacturaBuilder
+  + conTipo(tipo): FacturaBuilder
+  + conPeriodo(periodo): FacturaBuilder
+  + conSuscripcion(suscripcion): FacturaBuilder
+  + conOriginal(original): FacturaBuilder
+  + conVencimiento(fecha): FacturaBuilder
+  + conImportes(importes): FacturaBuilder
+  + construir(): Factura
+}
+interface EstrategiaCalculoFactura <<Strategy>> #FCE7F3 {
+  + calcular(datos: DatosCalculoFactura): ImportesFactura
+}
+class CalculoRecurrente #FCE7F3
+class CalculoProrrateado #FCE7F3
+class CalculoPuntual #FCE7F3
+class CalculoRectificativo #FCE7F3
+class ImportesFactura #FCE7F3 {
+  - subtotal: Decimal
+  - porcentajeIVA: Decimal
+  - importeIVA: Decimal
+  - importeTotal: Decimal
+}
+class Factura #FCE7F3 {
+  - tipoFactura: TipoFactura
+  - prorrateada: Boolean
+  - estadoEmision: EstadoEmision
+  + editar(cambios): void
+  + emitir(datosEmision, pdf): void
+}
+interface EstadoEmisionFactura <<State>> #FCE7F3 {
+  + validarEdicion(): void
+  + validarEmision(): void
+}
+class EstadoBorrador #FCE7F3
+class EstadoEmitida #FCE7F3
+class EstadoAnulada #FCE7F3
+
+ServicioFacturacion ..> FacturaBuilder : prepara borrador
+ServicioFacturacion ..> EstrategiaCalculoFactura : selecciona al crear o editar
+FacturaBuilder ..> Factura : construye
+EstrategiaCalculoFactura ..> ImportesFactura : devuelve
+Factura "1" *-- "1" ImportesFactura : importes
+CalculoRecurrente ..|> EstrategiaCalculoFactura
+CalculoProrrateado ..|> EstrategiaCalculoFactura
+CalculoPuntual ..|> EstrategiaCalculoFactura
+CalculoRectificativo ..|> EstrategiaCalculoFactura
+Factura --> "1" EstadoEmisionFactura : delega según estadoEmision
+EstadoBorrador ..|> EstadoEmisionFactura
+EstadoEmitida ..|> EstadoEmisionFactura
+EstadoAnulada ..|> EstadoEmisionFactura
+
+note bottom of FacturaBuilder
+  Cada borrador recibe un ID nuevo.
+  Una RECURRENTE requiere suscripción. Una RECTIFICATIVA
+  requiere una original emitida del mismo cliente.
+  PUNTUAL usa el concepto e importe introducidos.
+end note
+
+note bottom of CalculoProrrateado
+  Para la primera cuota parcial se calculan los días
+  desde el alta hasta fin de mes. Las siguientes cuotas
+  se emiten el día 1 con el importe mensual acordado.
+end note
+
+note bottom of EstadoEmitida
+  BORRADOR permite editar y emitir. EMITIDA y ANULADA
+  bloquean ambas operaciones. Los cambios de cobro y
+  seguimiento se gestionan aparte de la emisión.
+end note
+
+' DatosCalculoFactura reúne los datos vigentes del cálculo correspondiente:
+' cuota y periodo, importe puntual o ajuste respecto del original, y porcentaje de IVA.
+' Las cuatro estrategias usan Decimal y las mismas reglas de redondeo.
+' TipoFactura = RECURRENTE, PUNTUAL, RECTIFICATIVA. Solo la cuota inicial parcial es prorrateada.
+' EstadoCobro = PENDIENTE, PAGADA, VENCIDA, INCOBRABLE.
+' diferenciaPendiente se deriva de movimientos en DISCREPANCIA.
+' Una anulación posterior a la emisión se tramita por rectificativa. ANULADA recoge el valor del E/R.
+@enduml
+
+@startuml TurbineH_clases_05_emision
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Emisión, aprobaciones y documentos
+
+interface IFacturacion #FCE7F3 {
+  + prepararBorrador(actor, datos): UUID
+  + editarBorrador(actor, idFactura, cambios): void
+  + previsualizar(actor, idFactura): Binary
+  + emitir(actor, idFactura): UUID
+  + emitirProgramada(idSuscripcion, periodo): UUID
+  + resolverExcepcion(actor, idSolicitud, decision, motivo): void
+  + revisarDiferencia(actor, idMovimiento): void
+  + conciliarMovimientos(desde, hasta): void
+  + generarComprobante(actor, cliente, operacion): Comprobante
+  + consultar(actor, idFactura): DetalleFactura
+  + descargarPdf(actor, idFactura): Binary
+  + listarFacturas(actor, filtro, cursor): Pagina<Factura>
+  + exportarPeriodo(actor, periodo): Binary
+}
+interface IConsultaDeudas #FCE7F3 {
+  + consultarPendientes(idCliente): List<Factura>
+}
+class FacturacionFacade <<Facade>> #FCE7F3
+class ServicioFacturacion #FCE7F3
+class Factura #FCE7F3
+class "Suscripción" as Suscripcion #FFEDD5
+class SolicitudAprobacion #FFEDD5 {
+  - id: UUID
+  - motivo: String
+  - justificacion: String
+  - estado: EstadoSolicitud
+  - solicitadaPor: Usuario
+  - fechaSolicitud: DateTime
+  - resueltaPor: Usuario [0..1]
+  - fechaResolucion: DateTime [0..1]
+  + resolver(actor, decision, motivo): void
+}
+class ServicioDocumentos #FEF3C7 {
+  + previsualizar(datos): Binary
+  + generarPdfDefinitivo(datos): Documento
+  + generarComprobante(cliente, operacion): Comprobante
+  + leerVerificado(idDocumento): Binary
+}
+class Documento <<inmutable>> #FEF3C7
+class Comprobante #FEF3C7 {
+  - id: UUID
+  - cliente: Cliente
+  - creadoPor: Usuario
+  - fechaGeneracion: DateTime
+  - factura: Factura [0..1]
+  - movimiento: MovimientoPago [0..1]
+  - notificacion: Notificación [0..1]
+}
+interface IComunicaciones #EDE9FE {
+  + prepararAvisoFactura(idFactura): UUID
+}
+
+FacturacionFacade ..|> IFacturacion
+FacturacionFacade ..|> IConsultaDeudas
+FacturacionFacade --> ServicioFacturacion
+ServicioFacturacion ..> SolicitudAprobacion : comprueba o resuelve
+ServicioFacturacion ..> Factura : confirma emisión
+ServicioFacturacion ..> ServicioDocumentos
+ServicioFacturacion ..> IComunicaciones : prepara aviso y trabajo
+Factura "0..1" -- "0..*" SolicitudAprobacion : excepción de factura
+Suscripcion "0..1" -- "0..*" SolicitudAprobacion : excepción de acuerdo
+ServicioDocumentos ..> Documento
+ServicioDocumentos ..> Comprobante
+Comprobante "0..1" --> "1" Documento : PDF propio
+
+note bottom of SolicitudAprobacion
+  Exactamente un objeto por solicitud, factura o suscripción.
+  Importes inusuales o condiciones fuera de política requieren aprobación.
+  El administrador resuelve una sola vez la solicitud PENDIENTE
+  como APROBADA o RECHAZADA. Un cambio en las condiciones
+  obliga a evaluar de nuevo la excepción.
+end note
+
+note bottom of ServicioFacturacion
+  La emisión valida datos fiscales, permisos y aprobación vigente.
+  Guarda número correlativo, factura, PDF, auditoría y trabajo en
+  una transacción. El trabajador envía tras su confirmación.
+  Un reintento recupera la emisión de esa suscripción y periodo.
+end note
+
+note bottom of Comprobante
+  Una operación del mismo cliente por comprobante.
+  El administrador solo puede acreditar un cobro o entrega
+  confirmados. Un fallo de generación revierte el guardado.
+end note
+
+' TipoDocumento = FACTURA_PDF, CONTRATO, COMPROBANTE. La vista previa es temporal.
+' CU-07 adjunta el contrato ya firmado. CU-16 descarga el PDF original tras verificar SHA-256.
+' Se permite resolver la propia solicitud con rol de administración (CU-14).
+' CU-11 limita la edición de borradores a los roles autorizados. FR16 exige permiso para facturar manualmente.
+' Las fachadas validan el contexto con IAcceso. El trabajador se identifica como proceso interno
+' en las emisiones y conciliaciones programadas. IConsultaDeudas exige acceso autorizado (FR25).
+@enduml
+
+@startuml TurbineH_clases_06_conciliacion
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Conciliación y confirmación de cobros
+
+class FacturacionFacade <<Facade>> #FCE7F3
+class ServicioConciliacion #FCE7F3 {
+  + conciliar(desde, hasta): void
+  + revisarDiferencia(actor, idMovimiento): void
+}
+interface PasarelaPagos #FCE7F3 {
+  + consultarMovimientos(desde, hasta): List<MovimientoPago>
+}
+class StripeAdapter <<Adapter>> #DCFCE7
+interface FabricaConciliacionMoneda <<Abstract Factory>> #FCE7F3 {
+  + crearNormalizador(): NormalizadorImporte
+  + crearRegla(): ReglaConciliacion
+}
+class FabricaConciliacionEUR #FCE7F3
+interface NormalizadorImporte #FCE7F3 {
+  + normalizar(importe): Decimal
+}
+interface ReglaConciliacion #FCE7F3 {
+  + coincide(movimiento, factura): Boolean
+}
+class NormalizadorImporteEUR #FCE7F3
+class ReglaConciliacionEUR #FCE7F3
+class MovimientoPago #FCE7F3
+class Factura #FCE7F3 {
+  + marcarPagada(): void
+}
+class PagoConfirmado <<inmutable>> #FEF3C7 {
+  - idEvento: UUID
+  - idFactura: UUID
+  - idMovimiento: UUID
+  - ocurridoEn: DateTime
+}
+class Trabajador #CFFAFE
+class PublicadorEventos #EDE9FE {
+  + registrar(evento: PagoConfirmado): void
+  + suscribir(observador: ObservadorPago): void
+  + despacharPendientes(): void
+}
+interface ObservadorPago <<Observer>> #EDE9FE {
+  + alConfirmar(evento: PagoConfirmado): void
+}
+class DetenerRecordatorios #EDE9FE
+class NotificarPago #EDE9FE
+interface IComunicaciones #EDE9FE {
+  + detenerRecordatorios(idFactura): void
+  + notificarPago(evento: PagoConfirmado): void
+}
+
+FacturacionFacade --> ServicioConciliacion : conciliación y revisión
+ServicioConciliacion --> PasarelaPagos
+StripeAdapter ..|> PasarelaPagos
+PasarelaPagos ..> MovimientoPago : devuelve
+Factura "0..1" -- "0..*" MovimientoPago : asociación individual
+ServicioConciliacion ..> Factura : liquida si coincide
+ServicioConciliacion --> "1..*" FabricaConciliacionMoneda : selecciona por moneda
+FabricaConciliacionEUR ..|> FabricaConciliacionMoneda
+FabricaConciliacionMoneda ..> NormalizadorImporte : crea
+FabricaConciliacionMoneda ..> ReglaConciliacion : crea
+FabricaConciliacionEUR ..> NormalizadorImporteEUR : crea
+FabricaConciliacionEUR ..> ReglaConciliacionEUR : crea
+NormalizadorImporteEUR ..|> NormalizadorImporte
+ReglaConciliacionEUR ..|> ReglaConciliacion
+
+ServicioConciliacion --> PublicadorEventos : registra al confirmar pago
+Trabajador ..> PublicadorEventos : despacha pendientes
+PublicadorEventos ..> PagoConfirmado
+PublicadorEventos --> "0..*" ObservadorPago : notifica tras la transacción
+DetenerRecordatorios ..|> ObservadorPago
+NotificarPago ..|> ObservadorPago
+DetenerRecordatorios ..> IComunicaciones
+NotificarPago ..> IComunicaciones
+
+note bottom of MovimientoPago
+  (Pasarela, ID externo) identifica el movimiento.
+  Se compara el pago completo con una sola factura.
+  El importe debe coincidir exactamente en su moneda
+  original. Una discrepancia conserva la deuda.
+end note
+
+note bottom of NotificarPago
+  El aviso se registra para el cliente y el responsable.
+  Se deduplica por evento y destinatario. El publicador
+  registra el procesamiento por evento y suscriptor.
+end note
+
+' EstadoConciliacion = PENDIENTE, CONCILIADO, DISCREPANCIA.
+' El servicio usa el normalizador y la regla de la misma fábrica. El normalizador
+' valida la escala Decimal admitida sin redondear una diferencia.
+' Moneda no admitida, desconocida en la factura histórica o distinta: revisión.
+' El cobro y el evento se persisten juntos. DetenerRecordatorios actúa solo sobre esa factura.
+' CU-09 consulta los movimientos periódicamente mediante IFacturacion.conciliarMovimientos().
+@enduml
+
+@startuml TurbineH_clases_07_comunicaciones
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #334155
+skinparam ArrowColor #64748B
+skinparam nodesep 38
+skinparam ranksep 48
+hide empty members
+
+title TurbineH - Comunicaciones y trabajos programados
+
+interface IComunicaciones #EDE9FE {
+  + prepararAvisoFactura(idFactura): UUID
+  + enviarPendiente(idNotificacion): void
+  + reintentarEntrega(idIncidencia): void
+  + detenerRecordatorios(idFactura): void
+  + notificarPago(evento: PagoConfirmado): void
+}
+class ComunicacionesFacade <<Facade>> #EDE9FE
+class ServicioComunicaciones #EDE9FE {
+  + registrarResultado(idIntento, resultado): void
+  + registrarIncidenciaEntrega(idNotificacion, error): void
+}
+interface ProveedorCorreo #EDE9FE {
+  + enviar(mensaje, claveIdempotencia): ResultadoEnvio
+  + consultarEstado(idExterno): EstadoProveedor
+}
+class CorreoAdapter <<Adapter>> #DCFCE7
+class ServicioDocumentos #FEF3C7
+class "Notificación" as Notificacion #EDE9FE
+class IntentoEnvio #EDE9FE {
+  - id: UUID
+  - fechaIntento: DateTime
+  - resultado: ResultadoEnvio
+  - idExterno: String [0..1]
+  - detalleError: String [0..1]
+  - entregaConfirmada: Boolean
+}
+class Incidencia #EDE9FE
+class PlanificadorTareas #CFFAFE {
+  + programarEmisiones(fecha): void
+  + programarAvisosYReintentos(fecha): void
+}
+class Trabajador #CFFAFE {
+  + ejecutarSiguiente(): void
+}
+class ColaPersistente #CFFAFE {
+  + encolar(trabajo): void
+  + reservar(): TrabajoEnCola [0..1]
+  + confirmar(idTrabajo): void
+  + reprogramar(idTrabajo, fecha): void
+}
+class TrabajoEnCola #CFFAFE {
+  - id: UUID
+  - tipo: String
+  - parametros: JSON
+  - claveIdempotencia: String
+  - programadoPara: DateTime
+  - estado: EstadoTrabajo
+  - intentos: Integer
+}
+interface ComandoTrabajo <<Command>> #CFFAFE {
+  + ejecutar(): void
+}
+class EmitirFacturaProgramada #CFFAFE {
+  - idSuscripcion: UUID
+  - periodo: Date
+}
+class EnviarNotificacion #CFFAFE {
+  - idNotificacion: UUID
+}
+class ReintentarEntrega #CFFAFE {
+  - idIncidencia: UUID
+}
+interface IFacturacion #FCE7F3 {
+  + emitirProgramada(idSuscripcion, periodo): UUID
+}
+
+ComunicacionesFacade ..|> IComunicaciones
+ComunicacionesFacade --> ServicioComunicaciones
+ServicioComunicaciones --> ProveedorCorreo
+CorreoAdapter ..|> ProveedorCorreo
+ServicioComunicaciones ..> ServicioDocumentos : lee PDF verificado
+ServicioComunicaciones ..> Notificacion
+Notificacion "1" -- "0..*" IntentoEnvio : intentos
+Notificacion "0..1" -- "0..*" Incidencia : fallo confirmado
+ServicioComunicaciones ..> ColaPersistente : encola aviso
+PlanificadorTareas --> ColaPersistente
+Trabajador --> ColaPersistente : reserva y confirma
+ColaPersistente ..> TrabajoEnCola : persiste
+Trabajador ..> ComandoTrabajo : reconstruye y ejecuta
+EmitirFacturaProgramada ..|> ComandoTrabajo
+EnviarNotificacion ..|> ComandoTrabajo
+ReintentarEntrega ..|> ComandoTrabajo
+EmitirFacturaProgramada ..> IFacturacion
+EnviarNotificacion ..> IComunicaciones
+ReintentarEntrega ..> IComunicaciones
+
+note bottom of IntentoEnvio
+  La aceptación deja la notificación ENVIADA. La entrega
+  confirmada la pasa a ENTREGADA y cierra su incidencia.
+  Un fallo confirmado la pasa a FALLIDA y permite reintentar.
+  Ante un resultado incierto se consulta al proveedor o se
+  repite el intento con la misma clave de idempotencia.
+end note
+
+note bottom of TrabajoEnCola
+  Un reintento del mismo trabajo usa su clave persistida.
+  Cada reenvío tras fallo confirmado registra un intento nuevo.
+  Antes de emitir se comprueba la vigencia de la suscripción.
+  Antes de un recordatorio se comprueban cobro y suspensión.
+end note
+
+' TipoNotificacion = FACTURA, RECORDATORIO, CONFIRMACION_PAGO, AVISO.
+' EstadoEntrega = PENDIENTE, ENVIADA, ENTREGADA, FALLIDA. Aceptación sin confirmación: esperar.
+' CU-05: el recordatorio va al contacto de cobros en su idioma y se avisa al responsable.
+' FR19: días 3 y 5 desde emisión, después con intervalo configurable. CU-05 permite suspensión manual.
+' FR21: la disputa requiere motivo y fecha de revisión. Al reanudar, solo se programa el siguiente aviso.
+' CU-17 conserva la factura y su PDF. Cada intento registra su resultado y el ID del proveedor si existe.
+@enduml
