@@ -309,8 +309,8 @@ Se hará un único sprint desde el 6/12 hasta la fecha de entrega 15/12
 
 ### Tareas generales para todo el sprint
  - [x] Diseñar la interfaz gráfica *(Aquiles, Hugo, Jose y Rubén)*
- - [ ] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Francisco y Gabriel)*
- - [ ] Manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
+ - [x] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Francisco y Gabriel)*
+ - [x] Manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
 
 ### Sesión de trabajo 10/12
 
@@ -322,4 +322,4 @@ Hugo, Aquiles, Gabriel, Rubén, Francisco.
 
 ### Tareas
 - [x] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
-- [ ] Crear patrones diseño *(Gabriel, Francisco)*
+- [x] Crear patrones diseño *(Gabriel, Francisco)*
