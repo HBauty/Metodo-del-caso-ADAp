@@ -1,23 +1,4 @@
-@startuml TurbineH_clases_simplificado
-' TurbineH · Grupo Arquímedes · Sprint 5
-' Vista única y simplificada de Diagrama_de_Clases_con_Patrones.puml.
-' Conserva los doce patrones del catálogo (Patrones_de_Diseño.md) y la herencia de roles
-' del diagrama original: Lector hereda de Usuario, Administrador de Lector y
-' Superadministrador de Administrador.
-' Simplificaciones respecto a las siete vistas:
-'  - Cada fachada se muestra por su interfaz (como en el catálogo). Los servicios internos
-'    (ServicioGestion, ServicioFacturacion, ServicioConciliacion, ServicioComunicaciones,
-'    ServicioDocumentos) quedan detrás de su fachada y no se dibujan.
-'  - Las implementaciones concretas de Strategy, State, Abstract Factory, Observer y Command
-'    se listan dentro de su interfaz en lugar de dibujarse como cajas separadas.
-'  - Sesion, Contacto, PausaSuscripcion, IntentoEnvio, TrabajoEnCola, Comprobante y
-'    ImportesFactura se reflejan como atributos, tipos o en la leyenda.
-'  - Las operaciones sin valor de retorno omiten ": void".
-' Asignar o cambiar el rol (CU-02) sustituye la subclase del usuario conservando su id,
-' su cartera y su historial de auditoría.
-' Disposición: fachadas en la fila superior, patrones debajo y entidades en el centro.
-' Los enlaces con un solo guion o punto (-, .) colocan las clases en la misma fila.
-' UTF-8. Vista autocontenida: no necesita includes ni archivos externos.
+@startuml
 scale max 4000*4000
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
@@ -37,7 +18,6 @@ hide empty members
 
 title TurbineH - Diagrama de clases con patrones (vista simplificada)
 
-' ======================= ACCESO Y USUARIOS =======================
 package "Acceso y usuarios" {
   interface IAcceso <<Facade>> #DBEAFE {
     + registrarEmpleado(nombre, email, clave): UUID
@@ -92,7 +72,6 @@ package "Acceso y usuarios" {
   }
 }
 
-' ======================= GESTIÓN DE CLIENTES =======================
 package "Gestión de clientes" {
   interface IGestion <<Facade>> #DCFCE7 {
     + crearCliente(actor, datos): UUID
@@ -148,7 +127,6 @@ package "Gestión de clientes" {
   }
 }
 
-' ======================= FACTURACIÓN =======================
 package "Facturación" {
   interface IFacturacion <<Facade>> #FCE7F3 {
     + prepararBorrador(actor, datos): UUID
@@ -161,6 +139,8 @@ package "Facturación" {
     + exportarPeriodo(actor, periodo): Binary
     .. IConsultaDeudas (FR25) ..
     + consultarPendientes(idCliente): List<Factura>
+  }
+  class CoordinadorEmision <<Mediator>> #FCE7F3{
   }
   class FacturaBuilder <<Builder>> #FCE7F3 {
     + conCliente(cliente): FacturaBuilder
@@ -230,7 +210,6 @@ package "Facturación" {
   }
 }
 
-' ======================= COBROS =======================
 package "Cobros y conciliación" {
   interface PasarelaPagos #FCE7F3 {
     + consultarMovimientos(desde, hasta): List<MovimientoPago>
@@ -268,7 +247,6 @@ package "Cobros y conciliación" {
   }
 }
 
-' ======================= COMUNICACIONES Y TRABAJOS =======================
 package "Comunicaciones y trabajos" {
   interface IComunicaciones <<Facade>> #EDE9FE {
     + prepararAvisoFactura(idFactura): UUID
@@ -315,12 +293,9 @@ package "Comunicaciones y trabajos" {
   }
 }
 
-' ----------------------- Fila superior: fachadas -----------------------
 IAcceso -[hidden]right- IGestion
 IGestion .> IFacturacion : deudas en la baja
-IFacturacion .> IComunicaciones : prepara aviso
 
-' ----------------------- Acceso -----------------------
 IAcceso --> GestorSesion : sesión por petición
 IAcceso ..> ComponentePermisos : comprueba
 ComponentePermisos <|.. Permiso
@@ -334,12 +309,14 @@ Administrador <|-- Superadministrador : hereda de
 Lector "0..*" - "0..*" Cliente : cartera
 Lector "0..1" <-- "0..*" Cliente : responsable
 
-' ----------------------- Gestión -----------------------
 IGestion ..> IteradorPaginado : recorre clientes
 Cliente "1" - "0..*" Suscripcion : acuerdos
 Suscripcion "1" -- "0..*" RevisionAnual : revisión
 
-' ----------------------- Facturación -----------------------
+IFacturacion ..> CoordinadorEmision : delega emisión
+CoordinadorEmision ..> SolicitudAprobacion : comprueba aprobación
+CoordinadorEmision ..> Factura : confirma emisión
+CoordinadorEmision ..> IComunicaciones : prepara aviso
 IFacturacion ..> FacturaBuilder : prepara
 IFacturacion ..> EstrategiaCalculoFactura : calcula
 IFacturacion ..> IteradorPaginado : lista y exporta
@@ -361,7 +338,6 @@ ConsultaFacturaProtegida -> ConsultaFactura : delega
 IAcceso <.. ConsultaFacturaProtegida : autoriza
 ConsultaFactura ..> Documento : lee PDF
 
-' ----------------------- Cobros -----------------------
 IFacturacion --> PasarelaPagos : movimientos
 PasarelaPagos <|.. StripeAdapter
 PasarelaPagos ..> MovimientoPago : devuelve
@@ -374,7 +350,6 @@ IFacturacion ..> PublicadorEventos : PagoConfirmado
 PublicadorEventos --> "0..*" ObservadorPago : notifica
 IComunicaciones <.. ObservadorPago
 
-' ----------------------- Comunicaciones y trabajos -----------------------
 IComunicaciones --> ProveedorCorreo
 ProveedorCorreo <|.. CorreoAdapter
 Factura "0..*" -- "0..*" Notificacion : comunicada en
@@ -387,7 +362,7 @@ IFacturacion <.. ComandoTrabajo : emisión
 IComunicaciones <.. ComandoTrabajo : envío
 
 legend bottom
-  <b>Patrones:</b> Builder, Strategy, State, Singleton, Composite, Facade, Proxy, Adapter, Abstract Factory, Observer, Command e Iterator.
+  <b>Patrones:</b> Builder, Strategy, State, Singleton, Composite, Facade, Proxy, Adapter, Abstract Factory, Observer, Command, Iterator y Mediator.
   <b>Permisos (Composite):</b> cada rol tiene un grupo base. El del Administrador contiene el del Lector y el del Superadministrador
   el del Administrador. Se pueden añadir permisos sueltos, como la facturación manual (FR16). Un Usuario sin rol es un alta pendiente (CU-00).
   <b>Emisión:</b> valida datos fiscales, permisos y aprobación vigente. Número, factura, PDF, auditoría y trabajo de envío se guardan
