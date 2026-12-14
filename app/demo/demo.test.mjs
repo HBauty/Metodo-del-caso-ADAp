@@ -142,4 +142,47 @@ describe("demo build scripts", () => {
     assert.ok(error, "debe lanzar error de conflicto de version");
     assert.equal(error.codigo, "conflicto_concurrencia");
   });
+
+  it("pantallas de demo muestran semillas y permiten acciones locales", async () => {
+    entorno();
+    for (const s of scripts) runInThisContext(leer(s));
+    const THDemo = globalThis.window.THDemo;
+    await THDemo.api("POST", "/api/acceso/iniciar-sesion", { email: "laura.perez@turbine.example", clave: "TurbineDemo" });
+
+    const filtros = await THDemo.api("GET", "/api/gestion/clientes/filtros");
+    assert.ok(filtros.ubicaciones.includes("Málaga"));
+    assert.ok(filtros.estados_factura.length);
+    const clientes = await THDemo.api("GET", "/api/gestion/clientes");
+    assert.equal(clientes.resultados.length, 6);
+
+    const config = await THDemo.api("GET", "/api/comunicaciones/recordatorios/configuracion");
+    assert.equal(config.reglas.length, 3);
+    assert.equal(config.puede_configurar, false);
+
+    const solicitudes = await THDemo.api("GET", "/api/facturacion/aprobaciones");
+    assert.equal(solicitudes.resultados.length, 1);
+    assert.equal(solicitudes.resultados[0].estado, "PENDIENTE");
+
+    const cobros = await THDemo.api("GET", "/api/facturacion/cobros");
+    assert.equal(cobros.resultados.length, 4);
+    const parcial = cobros.resultados.find((m) => m.estado === "PARCIAL");
+    assert.ok(parcial);
+    const revisado = await THDemo.api("POST", "/api/facturacion/cobros/" + parcial.id + "/revisar", {
+      accion: "ACEPTAR_PAGO", nota: "Revisión simulada",
+    });
+    assert.equal(revisado.estado, "PAGADA");
+
+    const incidencias = await THDemo.api("GET", "/api/comunicaciones/incidencias");
+    assert.equal(incidencias.resultados.length, 1);
+    const resuelta = await THDemo.api("POST", "/api/comunicaciones/incidencias/incidencia-demo/reenviar", {
+      email: "administracion@sierra-nevada.example",
+    });
+    assert.equal(resuelta.estado, "RESUELTA");
+
+    await THDemo.api("POST", "/api/acceso/iniciar-sesion", { email: "marta.ruiz@turbine.example", clave: "TurbineDemo" });
+    const editable = await THDemo.api("PUT", "/api/comunicaciones/recordatorios/configuracion", {
+      reglas: [{ id: "aviso-vencimiento", version: 1, frecuencia_dias: 2 }],
+    });
+    assert.equal(editable.reglas.find((r) => r.id === "aviso-vencimiento").frecuencia_dias, 2);
+  });
 });

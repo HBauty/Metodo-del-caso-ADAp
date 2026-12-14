@@ -281,18 +281,38 @@
     if (segmentos[0] === "bandeja" && metodo === "GET") {
       return { tareas: [], conteos: { revisiones_pendientes: 0 } };
     }
+    if (segmentos[0] === "clientes" && segmentos[1] === "filtros" && metodo === "GET") {
+      ctx.exigir("clientes.consultar");
+      const clientes = Object.values(state.clientes).filter((c) => c.estado_ficha !== "BAJA" && visible(c.id));
+      return {
+        ubicaciones: [...new Set(clientes.map((c) => c.ubicacion).filter(Boolean))].sort(porNombre),
+        sectores: [...new Set(clientes.map((c) => c.sector).filter(Boolean))].sort(porNombre),
+        etiquetas: unicos(clientes.flatMap((c) => c.etiquetas)),
+        estados_factura: Object.entries(estados).map(([valor, texto]) => ({ valor, texto })),
+        periodos: Object.entries(periodos).map(([valor, texto]) => ({ valor, texto })),
+      };
+    }
     if (segmentos[0] === "clientes" && metodo === "GET" && segmentos.length === 1) {
       const q = normalizar(consulta.get("q"));
+      const ubicacion = normalizar(consulta.get("ubicacion"));
+      const sector = normalizar(consulta.get("sector"));
+      const estadoFactura = consulta.get("estado_factura");
+      const periodo = consulta.get("fecha_factura");
+      const hoy = fechaLocal();
+      const desde = periodo === "90" ? sumarDias(hoy, -90)
+        : periodo === "30" ? sumarDias(hoy, -30)
+          : periodo === "anio" ? hoy.slice(0, 4) + "-01-01" : null;
       const filas = Object.values(state.clientes)
         .filter((c) => c.estado_ficha !== "BAJA" && visible(c.id)
-          && (!q || c.nombre_empresa.toLowerCase().includes(q) || c.nif_identificador_fiscal.includes(q)))
+          && (!q || c.nombre_empresa.toLowerCase().includes(q) || c.nif_identificador_fiscal.toLowerCase().includes(q))
+          && (!ubicacion || normalizar(c.ubicacion) === ubicacion)
+          && (!sector || normalizar(c.sector) === sector)
+          && (!estadoFactura || facturasDe(state, c.id).some((f) =>
+            f.estado_emision === "EMITIDA" && (f.estado_cobro === estadoFactura
+              || (estadoFactura === "VENCIDA" && f.estado_cobro === "PENDIENTE" && f.fecha_vencimiento < hoy))
+            && (!desde || f.fecha_emision >= desde) && (!desde || f.fecha_emision <= hoy))))
         .sort((a, b) => a.nombre_empresa.localeCompare(b.nombre_empresa, "es"))
-        .map((c) => ({
-          id: c.id, nombre_empresa: c.nombre_empresa, nif_identificador_fiscal: c.nif_identificador_fiscal,
-          ubicacion: c.ubicacion, sector: c.sector, estado_ficha: c.estado_ficha, version: c.version,
-          estado_suscripcion: c.suscripcion?.estado_suscripcion || null,
-          ultima_factura: null,
-        }));
+        .map((c) => fila(state, c));
       return pagina(filas);
     }
     return error();

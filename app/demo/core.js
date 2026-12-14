@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const VERSION = 1;
+  const VERSION = 2;
   const ALMACEN = "turbineh-demo-datos";
   const SESION = "turbineh-demo-sesion";
   const modulos = new Map();

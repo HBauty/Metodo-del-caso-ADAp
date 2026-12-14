@@ -82,7 +82,7 @@
       id, nombre, ingreso_anual_min: minimo, ingreso_anual_max: maximo, cuota_mensual_base: cuota, moneda: "EUR",
     }]));
     state.clientes = Object.fromEntries(clientes.map(([id, empresa, comercial, nif, direccion, sector, plan]) => {
-      const email = "facturas@" + id + ".example";
+      const email = "facturas@" + (id === "sierra-nevada" ? "rebote.invalid" : id + ".example");
       const condiciones = "Transferencia a 5 días";
       const contactos = [{
         id: "contacto-" + id, nombre: id === "mar-azul" ? "Elena Martín" : "Administración",

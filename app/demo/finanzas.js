@@ -502,6 +502,142 @@
     return zip([...ficheros, ["facturas.csv", csv]], "facturas_" + desde + "_" + hasta + ".zip");
   }
 
+  function solicitudAprobacion(ctx, solicitud, detalle = false) {
+    const { state, actor } = ctx;
+    const factura = state.facturas[solicitud.id_factura];
+    const cliente = state.clientes[factura?.id_cliente || solicitud.id_cliente];
+    const suscripcion = cliente?.suscripcion;
+    const solicitante = state.usuarios[solicitud.solicitada_por];
+    const resueltaPor = solicitud.resuelta_por && state.usuarios[solicitud.resuelta_por];
+    const datos = {
+      id: solicitud.id, version: solicitud.version, estado: solicitud.estado,
+      tipo: factura ? "FACTURA" : "SUSCRIPCION", motivo: solicitud.motivo,
+      justificacion: solicitud.justificacion, fecha_solicitud: solicitud.fecha_solicitud,
+      fecha_resolucion: solicitud.fecha_resolucion || null,
+      solicitada_por: { id: solicitante?.id || solicitud.solicitada_por, nombre: solicitante?.nombre || "Usuario demo" },
+      resuelta_por: resueltaPor ? { id: resueltaPor.id, nombre: resueltaPor.nombre } : null,
+      propia: solicitud.solicitada_por === actor.id,
+      cliente: cliente ? { id: cliente.id, nombre: cliente.nombre_empresa, razon_social: cliente.razon_social } : null,
+      factura: factura ? {
+        id: factura.id, referencia: referencia(factura), tipo_factura: factura.tipo_factura,
+        concepto: factura.concepto, subtotal: factura.subtotal, importe_total: factura.importe_total,
+        moneda: factura.moneda, estado_emision: factura.estado_emision, fecha_vencimiento: factura.fecha_vencimiento,
+      } : null,
+      suscripcion: !factura && suscripcion ? {
+        id: suscripcion.id, tarifa: suscripcion.tarifa.nombre,
+        cuota_mensual_acordada: suscripcion.cuota_mensual_acordada, moneda: suscripcion.moneda,
+        fecha_inicio: suscripcion.fecha_inicio, condiciones_pago: suscripcion.condiciones_pago,
+        estado: suscripcion.estado_suscripcion,
+      } : null,
+    };
+    if (detalle) {
+      datos.historico_medio = factura ? null : "180.00";
+      datos.siguiente = factura && solicitud.estado === "APROBADA" && factura.estado_emision === "BORRADOR"
+        ? "/factura-vista-previa.html?id=" + factura.id : null;
+      datos.completar_informacion = factura && factura.estado_emision === "BORRADOR"
+        ? "/factura-borrador.html?id=" + factura.id : null;
+    }
+    return datos;
+  }
+
+  function rutaAprobaciones(ctx) {
+    const { state, segmentos, metodo, consulta, cuerpo, pagina, error } = ctx;
+    ctx.exigir("aprobaciones.resolver");
+    const [, id, accion] = segmentos;
+    if (!id && metodo === "GET") {
+      const estado = consulta.get("estado");
+      const filas = Object.values(state.aprobaciones || {}).filter((s) => !estado
+        || (estado === "RESUELTA" ? s.estado !== "PENDIENTE" : s.estado === estado))
+        .sort((a, b) => b.fecha_solicitud.localeCompare(a.fecha_solicitud))
+        .map((s) => solicitudAprobacion(ctx, s));
+      return pagina(filas);
+    }
+    const solicitud = state.aprobaciones[id];
+    if (!solicitud) error("no_encontrado", "Solicitud de aprobación no encontrada.");
+    if (!accion && metodo === "GET") return solicitudAprobacion(ctx, solicitud, true);
+    if (accion !== "resolver" || metodo !== "POST") error("metodo_no_permitido");
+    if (solicitud.estado !== "PENDIENTE") error("conflicto_concurrencia", "La solicitud ya está resuelta.");
+    THDemo.versionar(solicitud, cuerpo.version);
+    const decision = escribir(cuerpo.decision).toUpperCase();
+    const motivo = escribir(cuerpo.motivo);
+    if (!["APROBADA", "RECHAZADA", "PEDIR_INFO"].includes(decision)) error("datos_invalidos", "Decisión no válida.", { decision: "Selecciona una decisión." });
+    if (decision !== "APROBADA" && !motivo) error("datos_invalidos", "Indica el motivo.", { motivo: "Obligatorio." });
+    if (decision !== "PEDIR_INFO") {
+      solicitud.estado = decision;
+      solicitud.resuelta_por = ctx.actor.id;
+      solicitud.fecha_resolucion = new Date().toISOString();
+      solicitud.version++;
+    } else {
+      solicitud.ultima_peticion_info = motivo;
+    }
+    return solicitudAprobacion(ctx, solicitud, true);
+  }
+
+  function detalleCobro(ctx, movimiento, detalle = false) {
+    const factura = ctx.state.facturas[movimiento.id_factura];
+    const cliente = factura && ctx.state.clientes[factura.id_cliente];
+    const diferencia = factura
+      ? dinero(movimiento.estado_conciliacion === "CONCILIADO" ? 0 : centimos(movimiento.importe) - centimos(factura.importe_total))
+      : null;
+    const datos = {
+      id: movimiento.id, fecha_operacion: movimiento.fecha.includes("T") ? movimiento.fecha : movimiento.fecha + "T10:00:00.000Z",
+      origen: movimiento.pasarela || "Stripe (simulado)", id_externo: movimiento.id_externo,
+      ordenante: movimiento.ordenante || cliente?.nombre_empresa || null,
+      importe: movimiento.importe, moneda: movimiento.moneda,
+      factura: factura ? {
+        id: factura.id, numero_factura: factura.numero_factura, importe_total: factura.importe_total,
+        moneda: factura.moneda, estado_cobro: factura.estado_cobro,
+        cliente: { id: cliente.id, nombre: cliente.nombre_empresa },
+      } : null,
+      diferencia, estado_conciliacion: movimiento.estado_conciliacion,
+      estado: movimiento.estado_conciliacion === "CONCILIADO" ? "PAGADA"
+        : movimiento.estado_conciliacion === "DISCREPANCIA" ? "PARCIAL"
+          : factura ? "PENDIENTE" : "SIN_ASOCIAR",
+    };
+    if (detalle) {
+      datos.incidencia = movimiento.incidencia || null;
+      datos.acciones = movimiento.estado_conciliacion === "DISCREPANCIA"
+        ? ["MANTENER_PARCIAL", "ACEPTAR_PAGO", "DESASOCIAR"] : [];
+    }
+    return datos;
+  }
+
+  function rutaCobros(ctx) {
+    const { state, segmentos, metodo, consulta, cuerpo, pagina, error } = ctx;
+    ctx.exigir("cobros.consultar");
+    const [, id, accion] = segmentos;
+    if (!id && metodo === "GET") {
+      const filtro = consulta.get("estado");
+      const filas = Object.values(state.cobros || {}).filter((m) => {
+        if (filtro === "PAGADA") return m.estado_conciliacion === "CONCILIADO";
+        if (filtro === "PARCIAL") return m.estado_conciliacion === "DISCREPANCIA";
+        if (filtro === "SIN_ASOCIAR") return !m.id_factura;
+        if (filtro === "PENDIENTE") return m.estado_conciliacion === "PENDIENTE" && Boolean(m.id_factura);
+        return true;
+      }).sort((a, b) => b.fecha.localeCompare(a.fecha));
+      return { ...pagina(filas.map((m) => detalleCobro(ctx, m))), ultima_sincronizacion: state.ultima_sincronizacion || null };
+    }
+    const movimiento = state.cobros[id];
+    if (!movimiento) error("no_encontrado", "Movimiento no encontrado.");
+    if (!accion && metodo === "GET") return detalleCobro(ctx, movimiento, true);
+    if (accion !== "revisar" || metodo !== "POST") error("metodo_no_permitido");
+    ctx.exigir("cobros.revisar_diferencia");
+    if (movimiento.estado_conciliacion !== "DISCREPANCIA") error("operacion_no_permitida", "No hay diferencia pendiente.");
+    const decision = cuerpo.accion;
+    if (!["MANTENER_PARCIAL", "ACEPTAR_PAGO", "DESASOCIAR"].includes(decision)) error("datos_invalidos", "Acción no válida.", { accion: "Selecciona una acción." });
+    movimiento.nota_revision = escribir(cuerpo.nota);
+    if (decision === "ACEPTAR_PAGO") {
+      movimiento.estado_conciliacion = "CONCILIADO";
+      const factura = state.facturas[movimiento.id_factura];
+      factura.estado_cobro = "PAGADA";
+      factura.version++;
+    } else if (decision === "DESASOCIAR") {
+      movimiento.id_factura = null;
+      movimiento.estado_conciliacion = "PENDIENTE";
+    }
+    return detalleCobro(ctx, movimiento, true);
+  }
+
   function bandeja(ctx) {
     ctx.exigir("facturas.consultar");
     const { state, actor, sesion, visible } = ctx;
@@ -513,7 +649,7 @@
       && (vencida(f) || (f.estado_cobro === "PENDIENTE" && f.fecha_vencimiento <= dias(hoy(), 3))));
     const pagos = tiene(ctx, "cobros.consultar")
       ? lista(state.cobros).filter((m) => ["PENDIENTE", "DISCREPANCIA"].includes(m.estado_conciliacion)
-        && visible(state.facturas[m.id_factura]?.id_cliente))
+        && (m.id_factura ? visible(state.facturas[m.id_factura]?.id_cliente) : tiene(ctx, "clientes.todos")))
       : [];
 
     for (const s of solicitudes) {
@@ -574,8 +710,8 @@
   demo.register("facturacion", (ctx) => {
     switch (ctx.segmentos[0]) {
       case "facturas": return rutaFacturas(ctx);
-      case "aprobaciones": return demo.operaciones.aprobaciones(ctx);
-      case "cobros": return demo.operaciones.cobros(ctx);
+      case "aprobaciones": return rutaAprobaciones(ctx);
+      case "cobros": return rutaCobros(ctx);
       case "comprobantes": return demo.operaciones.comprobantes(ctx);
       case "bandeja": if (ctx.metodo === "GET") return bandeja(ctx); break;
       case "exportar": if (ctx.metodo === "GET") return exportar(ctx); break;
