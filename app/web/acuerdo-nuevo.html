@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuevo acuerdo comercial · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+</head>
+<body data-pagina="acuerdo-nuevo" data-seccion="clientes" data-cu="CU-07 Registrar ficha de suscripción">
+  <main class="contenido gestion acuerdo" id="contenido">
+    <p class="migas"><a href="/clientes.html" data-i18n>Clientes</a>  /  <a id="miga-cliente"></a>  /  <span data-i18n>Nuevo acuerdo</span></p>
+    <h1 class="titulo" data-i18n>Nuevo acuerdo comercial</h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="formulario-lateral">
+      <form class="tarjeta formulario-lateral__tarjeta" id="form" novalidate aria-label="Nuevo acuerdo comercial" data-i18n-aria-label>
+        <div class="rejilla-2">
+          <div class="campo">
+            <label for="fecha_inicio" data-i18n>Fecha de inicio</label>
+            <input class="entrada" id="fecha_inicio" name="fecha_inicio" type="date" required>
+          </div>
+          <div class="campo">
+            <label for="id_tarifa" data-i18n>Plan / tarifa (según facturación anual)</label>
+            <select class="entrada" id="id_tarifa" name="id_tarifa" required></select>
+          </div>
+        </div>
+        <div class="rejilla-2">
+          <div class="campo">
+            <label for="id_comercial" data-i18n>Comercial responsable</label>
+            <select class="entrada" id="id_comercial" name="id_comercial" required></select>
+          </div>
+          <div class="campo">
+            <label for="condiciones_pago" data-i18n>Condiciones de pago</label>
+            <select class="entrada" id="condiciones_pago" name="condiciones_pago" required></select>
+          </div>
+        </div>
+        <div class="rejilla-2">
+          <div class="campo">
+            <label for="descuento" data-i18n>Descuento (%)</label>
+            <input class="entrada" id="descuento" name="descuento" type="number" min="0" max="99.99" step="0.01" inputmode="decimal" value="0" aria-describedby="fuera-politica">
+            <p class="acuerdo__fuera oculto" id="fuera-politica"></p>
+          </div>
+        </div>
+
+        <div class="campo acuerdo__contrato">
+          <span class="etiqueta" id="l-contrato" data-i18n>Contrato firmado</span>
+          <div class="acuerdo__zona" id="zona">
+            <input type="file" id="contrato" name="contrato" accept="application/pdf,.pdf" aria-labelledby="l-contrato" required>
+            <span aria-hidden="true" data-i18n>⇪  Arrastra el PDF del contrato o haz clic</span>
+            <span class="acuerdo__adjunto oculto" id="adjunto"></span>
+          </div>
+        </div>
+
+        <div class="acuerdo__prorrateo oculto" id="prorrateo" aria-live="polite">
+          <strong id="prorrateo-texto"></strong>
+          <span data-i18n>Siguientes cuotas: día 1 de cada mes</span>
+        </div>
+
+        <div class="formulario-lateral__pie">
+          <a class="boton boton--secundario" id="cancelar" data-i18n>Cancelar</a>
+          <button class="boton" type="submit" id="guardar" data-i18n>Guardar y programar</button>
+        </div>
+      </form>
+
+      <aside class="formulario-lateral__panel" aria-live="polite">
+        <div class="aviso aviso--aviso aviso--lateral oculto" id="aviso-2a" role="status">
+          <strong data-i18n>Ext. 2a · Requiere aprobación</strong>
+          <span id="motivos-2a"></span>
+          <span data-i18n>Se enviará a Aprobaciones (CU-14).</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/acuerdo-nuevo.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* FR22 · Notas en las fichas (cliente y factura). */
+.notas { min-width: 0; margin-top: 24px; }
+.notas--factura { grid-column: 1 / -1; margin-top: 0; }
+.notas__form { margin-bottom: 16px; }
+.notas__form fieldset { display: grid; border: 0; margin: 0 0 8px; padding: 0; min-width: 0; gap: 12px; }
+.notas__form fieldset > .boton { justify-self: start; }
+.notas__form textarea.entrada { min-height: 84px; height: auto; resize: vertical; padding: 8px 12px; }
+.notas__selector { display: flex; flex-wrap: wrap; gap: 8px; max-width: 620px; }
+.notas__selector select { min-width: 0; flex: 1 1 210px; }
+.notas__seleccion { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 8px; }
+.notas__seleccion li { display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 10px; border-radius: var(--radio); background: var(--fondo-suave); overflow-wrap: anywhere; min-width: 0; }
+.notas__quitar { padding: 0; width: 28px; height: 28px; flex: none; border: 0; background: transparent; color: var(--texto); font-size: 19px; cursor: pointer; }
+.notas__estado { color: var(--texto-suave); font-size: 13px; overflow-wrap: anywhere; }
+.notas__estado:empty, .notas .error-campo:empty, .notas__seleccion:empty { display: none; }
+.notas__form [data-estado-guardar] { color: var(--exito); }
+.notas__lista { margin: 0; padding: 0; list-style: none; }
+.notas__lista li { padding: 12px 0; border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.notas__lista p { margin: 6px 0 0; white-space: pre-wrap; }
+.notas__cabecera { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.notas__cabecera time { color: var(--texto-suave); font-size: 12px; }
+.notas__lista .notas__estado { margin-top: 6px; }
+.notas [data-mas] { margin-top: 12px; }
+@media (max-width: 520px) {
+  .notas__selector select, .notas__selector .boton, .notas__form fieldset > .boton { width: 100%; }
+}

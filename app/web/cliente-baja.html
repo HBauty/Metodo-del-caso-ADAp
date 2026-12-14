@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dar de baja cliente · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+</head>
+<body data-pagina="cliente-baja" data-seccion="clientes" data-cu="CU-04 Tramitar baja · ext. 3a">
+  <main class="contenido gestion ficha" id="contenido">
+    <div id="cabecera"></div>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <dialog class="dialogo modal-ficha baja" id="dialogo" aria-labelledby="t-baja">
+      <form id="form" novalidate>
+        <div class="modal-ficha__cabeza">
+          <h2 id="t-baja" data-i18n>Tramitar baja de cliente</h2>
+          <a class="modal-ficha__cerrar volver" aria-label="Cerrar" data-i18n-aria-label>✕</a>
+        </div>
+        <ol class="baja__pasos">
+          <li data-i18n>1. Se detiene de inmediato la facturación recurrente.</li>
+          <li data-i18n>2. Se comprueban facturas pendientes o vencidas.</li>
+          <li data-i18n>3. Si no hay deuda: borrado lógico con histórico bloqueado.</li>
+        </ol>
+        <p class="oculto" id="comprobando" role="status" data-i18n>Comprobando facturas pendientes…</p>
+        <div class="oculto" id="impagos">
+          <div class="aviso aviso--error" role="alert">
+            <strong data-i18n>Ext. 3a · El cliente tiene impagos</strong>
+            <span id="impagos-texto"></span>
+          </div>
+          <p class="baja__bloqueo" data-i18n>La baja definitiva queda bloqueada hasta el cobro total.</p>
+          <label class="casilla"><input type="checkbox" checked disabled> <span data-i18n>Notificar por email al cliente sus deudas pendientes</span></label>
+          <label class="casilla"><input type="checkbox" checked disabled> <span data-i18n>Mantener flujo de reclamación</span></label>
+        </div>
+        <div class="campo baja__motivo">
+          <label for="motivo" data-i18n>Motivo de la baja</label>
+          <input class="entrada" id="motivo" name="motivo" maxlength="2000" autocomplete="off">
+        </div>
+        <div class="oculto" id="error-form" role="alert"></div>
+        <div class="modal-ficha__pie">
+          <a class="boton boton--secundario volver" data-i18n>Cancelar</a>
+          <button class="boton boton--peligro" type="submit" id="confirmar" data-i18n>Solicitar baja</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/cliente-baja.js"></script>
+</body>
+</html>

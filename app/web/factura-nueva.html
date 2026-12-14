@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nueva factura · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-10 · CU-12 pasos 1-2">
+  <main class="contenido factura-form" id="contenido">
+    <p class="migas" id="migas"></p>
+    <h1 class="titulo factura-form__titulo" data-i18n>Nueva factura</h1>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="factura-form__rejilla">
+      <form class="tarjeta factura-form__tarjeta" id="form" novalidate>
+        <div class="campo">
+          <label for="id_cliente" data-i18n>Cliente</label>
+          <select class="entrada" id="id_cliente" name="id_cliente" required></select>
+        </div>
+
+        <fieldset class="campo factura-form__tipo">
+          <legend class="etiqueta" data-i18n>Tipo</legend>
+          <div class="factura-form__opciones">
+            <label class="casilla"><input type="radio" name="tipo" value="PUNTUAL" checked> <span data-i18n>Puntual</span></label>
+            <label class="casilla"><input type="radio" name="tipo" value="RECTIFICATIVA"> <span data-i18n>Rectificativa (vincular a original)</span></label>
+          </div>
+        </fieldset>
+
+        <div class="campo oculto" id="campo-original">
+          <label for="id_factura_original" data-i18n>Factura original</label>
+          <select class="entrada" id="id_factura_original" name="id_factura_original"></select>
+        </div>
+
+        <div id="campos-puntual">
+          <div class="campo">
+            <label for="concepto" data-i18n>Concepto</label>
+            <input class="entrada" id="concepto" name="concepto" required>
+          </div>
+          <div class="rejilla-3 factura-form__importes">
+            <div class="campo">
+              <label for="subtotal" data-i18n>Importe (sin IVA)</label>
+              <input class="entrada" id="subtotal" name="subtotal" inputmode="decimal" required aria-describedby="error-subtotal">
+              <span class="error-campo" id="error-subtotal"></span>
+            </div>
+            <div class="campo">
+              <label for="porcentaje_iva" data-i18n>IVA</label>
+              <select class="entrada" id="porcentaje_iva" name="porcentaje_iva">
+                <option value="21">21%</option><option value="10">10%</option><option value="4">4%</option><option value="0">0%</option>
+              </select>
+              <span class="error-campo" id="error-porcentaje_iva"></span>
+            </div>
+            <div class="campo">
+              <label for="fecha_vencimiento" data-i18n>Vencimiento</label>
+              <input class="entrada" id="fecha_vencimiento" name="fecha_vencimiento" type="date" aria-describedby="error-fecha_vencimiento">
+              <span class="error-campo" id="error-fecha_vencimiento"></span>
+            </div>
+          </div>
+          <div class="factura-form__total" aria-live="polite">
+            <span data-i18n>Total</span>
+            <strong id="total">—</strong>
+          </div>
+        </div>
+
+        <div class="acciones factura-form__botones">
+          <button type="submit" class="boton boton--secundario" name="destino" value="borrador" data-i18n>Guardar borrador</button>
+          <button type="submit" class="boton" name="destino" value="vista-previa" data-i18n>Vista previa</button>
+        </div>
+      </form>
+
+      <aside class="aviso aviso--aviso factura-form__alerta oculto" id="alerta" role="status">
+        <strong data-i18n>Ext. 3a / 4a · Fuera de política</strong>
+        <span data-i18n>Quedará "Pendiente de aprobación".</span>
+        <span class="factura-form__alerta-pie" data-i18n>El envío se bloquea hasta CU-14.</span>
+      </aside>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/factura-nueva.js"></script>
+</body>
+</html>

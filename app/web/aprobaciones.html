@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aprobaciones pendientes · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion-c2.css">
+</head>
+<body data-pagina="aprobaciones" data-cu="CU-14 Aprobar excepción financiera">
+  <main class="contenido aprobaciones" id="contenido">
+    <h1 class="titulo" data-i18n>Aprobaciones pendientes</h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="aprobaciones__rejilla">
+      <div>
+        <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Solicitudes de aprobación" data-i18n-aria-label>
+          <table class="tabla tabla--aprobaciones">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n>Operación</th>
+                <th scope="col" data-i18n>Cliente</th>
+                <th scope="col" data-i18n>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+        <button type="button" class="boton boton--neutro oculto" id="mas" data-i18n>Cargar más</button>
+      </div>
+
+      <section class="c2-panel aprobaciones__panel oculto" id="panel" aria-labelledby="panel-titulo">
+        <h2 class="c2-panel__titulo" id="panel-titulo"></h2>
+
+        <div id="vista-pendiente">
+          <p class="aprobaciones__solicitante" id="solicitante"></p>
+          <dl class="aprobaciones__datos" id="datos"></dl>
+          <form id="resolver" novalidate>
+            <div class="campo aprobaciones__comentario">
+              <label for="comentario" class="c2-etiqueta" data-i18n>Comentario</label>
+              <input class="entrada" id="comentario" name="motivo" maxlength="500" autocomplete="off">
+            </div>
+            <div id="error-panel" class="oculto" role="alert"></div>
+            <div class="aprobaciones__acciones">
+              <button type="button" class="boton boton--secundario" data-decision="PEDIR_INFO" data-i18n>Pedir info</button>
+              <button type="button" class="boton boton--peligro" data-decision="RECHAZADA" data-i18n>Rechazar</button>
+              <button type="button" class="boton" data-decision="APROBADA" data-i18n>Aprobar</button>
+            </div>
+          </form>
+          <div class="aprobaciones__notas">
+            <p data-i18n>Ext. 3a: queda pendiente hasta completar la información.</p>
+            <p data-i18n>Ext. 3b: el rechazo se registra y no se ejecuta la operación.</p>
+            <p data-i18n>Si es factura, al aprobar continúa la emisión (CU-12).</p>
+          </div>
+        </div>
+
+        <div id="vista-resuelta" class="oculto">
+          <div class="aviso aviso--info c2-aviso aprobaciones__resuelta">
+            <strong data-i18n>Ext. 3c · Solicitud ya resuelta</strong>
+            <span id="texto-resuelta"></span>
+          </div>
+          <div class="aprobaciones__resuelta-acciones">
+            <button type="button" class="boton boton--neutro" disabled data-i18n>Aprobar</button>
+            <button type="button" class="boton boton--neutro" disabled data-i18n>Rechazar</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion-c2.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/aprobaciones.js"></script>
+</body>
+</html>

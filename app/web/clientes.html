@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+</head>
+<body data-pagina="clientes" data-cu="CU-06 pasos 1-2">
+  <main class="contenido gestion clientes" id="contenido">
+    <div class="cabeza-pagina">
+      <h1 class="titulo" data-i18n>Clientes</h1>
+      <a class="boton boton--secundario clientes__nuevo oculto" id="nuevo" href="/cliente-editar.html" data-i18n>+ Nuevo cliente</a>
+    </div>
+
+    <form class="filtros" role="search" id="filtros" novalidate>
+      <div class="campo">
+        <label for="q" data-i18n>Nombre</label>
+        <input class="entrada clientes__nombre" id="q" name="q" type="search" placeholder="Buscar…" data-i18n-placeholder>
+      </div>
+      <div class="campo">
+        <label for="ubicacion" data-i18n>Ubicación</label>
+        <select class="entrada clientes__sel" id="ubicacion" name="ubicacion"><option value="" data-i18n>Todas</option></select>
+      </div>
+      <div class="campo">
+        <label for="sector" data-i18n>Sector</label>
+        <select class="entrada clientes__sel" id="sector" name="sector"><option value="" data-i18n>Todos</option></select>
+      </div>
+      <div class="campo">
+        <label for="estado_factura" data-i18n>Estado factura</label>
+        <select class="entrada clientes__sel" id="estado_factura" name="estado_factura"><option value="" data-i18n>Todos</option></select>
+      </div>
+      <div class="campo">
+        <label for="fecha_factura" data-i18n>Fecha factura</label>
+        <select class="entrada clientes__fecha" id="fecha_factura" name="fecha_factura"></select>
+      </div>
+      <button class="boton clientes__filtrar" type="submit" data-i18n>Filtrar</button>
+    </form>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+    <p id="estado-clientes" class="sr-only" role="status"></p>
+
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Clientes" data-i18n-aria-label>
+      <table class="tabla tabla--clientes">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n>Cliente</th>
+            <th scope="col" data-i18n>NIF</th>
+            <th scope="col" data-i18n>Ubicación</th>
+            <th scope="col" data-i18n>Sector</th>
+            <th scope="col" data-i18n>Suscripción</th>
+            <th scope="col" data-i18n>Última factura</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <button type="button" class="boton boton--neutro ficha__mas oculto" id="mas" data-i18n>Cargar más</button>
+    <p class="nota-tabla" data-i18n>Solo se listan los clientes de tu cartera autorizada (paso 2).</p>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/clientes.js"></script>
+</body>
+</html>

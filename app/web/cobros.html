@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobros y conciliación · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion-c2.css">
+</head>
+<body data-pagina="cobros" data-cu="CU-09 Verificar y conciliar cobros">
+  <main class="contenido cobros" id="contenido">
+    <h1 class="titulo" data-i18n>Cobros y conciliación</h1>
+    <p class="subtitulo" id="sincronizacion"></p>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Movimientos de pago" data-i18n-aria-label>
+      <table class="tabla tabla--cobros">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n>Fecha</th>
+            <th scope="col" data-i18n>Origen</th>
+            <th scope="col" data-i18n>Ordenante</th>
+            <th scope="col" data-i18n>Importe</th>
+            <th scope="col" data-i18n>Factura asociada</th>
+            <th scope="col" data-i18n>Diferencia</th>
+            <th scope="col" data-i18n>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <button type="button" class="boton boton--neutro oculto" id="mas" data-i18n>Cargar más</button>
+
+    <section class="c2-panel cobros__revision oculto" id="revision" aria-labelledby="revision-titulo">
+      <h2 class="c2-panel__titulo" id="revision-titulo"></h2>
+      <div class="cobros__cuerpo">
+        <form id="form-revision" novalidate>
+          <div class="aviso aviso--aviso c2-aviso">
+            <strong data-i18n>Ext. 2a · Discrepancia de importe</strong>
+            <span id="discrepancia"></span>
+          </div>
+          <div class="cobros__campos">
+            <div class="campo">
+              <label for="accion" class="c2-etiqueta" data-i18n>Acción</label>
+              <select class="entrada" id="accion" name="accion"></select>
+            </div>
+            <div class="campo">
+              <label for="nota" class="c2-etiqueta" data-i18n>Nota interna</label>
+              <input class="entrada" id="nota" name="nota" maxlength="500" autocomplete="off">
+            </div>
+          </div>
+          <div id="error-revision" class="oculto" role="alert"></div>
+        </form>
+        <div class="cobros__regla">
+          <strong data-i18n>Si el importe coincide al céntimo:</strong>
+          <ul>
+            <li data-i18n>factura → "Pagada"</li>
+            <li data-i18n>se detienen recordatorios</li>
+            <li data-i18n>confirmación al cliente y aviso interno</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cobros__pie">
+        <button type="submit" form="form-revision" class="boton" id="confirmar" data-i18n>Confirmar conciliación</button>
+      </div>
+    </section>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion-c2.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/cobros.js"></script>
+</body>
+</html>

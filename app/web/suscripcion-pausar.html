@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pausar suscripción · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+</head>
+<body data-pagina="suscripcion-pausar" data-seccion="clientes" data-cu="CU-03 Pausar suscripción">
+  <main class="contenido gestion ficha" id="contenido">
+    <div id="cabecera"></div>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <dialog class="dialogo modal-ficha pausar" id="dialogo" aria-labelledby="t-pausar" aria-describedby="ayuda-pausar">
+      <form id="form" novalidate>
+        <div class="modal-ficha__cabeza">
+          <h2 id="t-pausar" data-i18n>Pausar suscripción</h2>
+          <a class="modal-ficha__cerrar volver" aria-label="Cerrar" data-i18n-aria-label>✕</a>
+        </div>
+        <p class="pausar__ayuda" id="ayuda-pausar" data-i18n>Se detendrá la emisión de facturas recurrentes. Las alertas de deudas previas siguen activas.</p>
+        <div class="campo">
+          <label for="motivo" data-i18n>Motivo *</label>
+          <input class="entrada" id="motivo" name="motivo" required maxlength="2000" autocomplete="off" aria-describedby="e-motivo">
+          <p class="error-campo oculto" id="e-motivo" data-i18n>Campo obligatorio (ext. 3a)</p>
+        </div>
+        <div class="rejilla-2">
+          <div class="campo">
+            <label for="fecha_inicio" data-i18n>Fecha de inicio *</label>
+            <input class="entrada" id="fecha_inicio" name="fecha_inicio" type="date" required aria-describedby="e-fecha_inicio">
+            <p class="error-campo oculto" id="e-fecha_inicio" data-i18n>Campo obligatorio (ext. 3a)</p>
+          </div>
+          <div class="campo">
+            <label for="fecha_reactivacion" data-i18n>Reactivación prevista</label>
+            <input class="entrada" id="fecha_reactivacion" name="fecha_reactivacion" type="date" aria-describedby="e-fecha_reactivacion">
+            <p class="error-campo oculto" id="e-fecha_reactivacion"></p>
+          </div>
+        </div>
+        <div class="aviso aviso--error oculto" id="aviso-3a" role="alert">
+          <strong data-i18n>Faltan datos obligatorios</strong>
+          <span data-i18n>Completa motivo y fecha de inicio para continuar.</span>
+        </div>
+        <div class="oculto" id="error-form" role="alert"></div>
+        <div class="modal-ficha__pie">
+          <a class="boton boton--secundario volver" data-i18n>Cancelar</a>
+          <button class="boton" type="submit" id="confirmar" data-i18n>Pausar suscripción</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/suscripcion-pausar.js"></script>
+</body>
+</html>

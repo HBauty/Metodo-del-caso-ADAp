@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incidencias de correo · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/comunicaciones.css">
+</head>
+<body data-pagina="incidencias" data-cu="CU-17 Gestionar incidencias de entrega">
+  <main class="contenido incidencias" id="contenido">
+    <h1 class="titulo" data-i18n>Incidencias de correo</h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+    <p id="estado-lista" class="sr-only" role="status"></p>
+
+    <div class="incidencias__columnas" id="columnas">
+      <div class="incidencias__lista">
+        <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Incidencias de correo" data-i18n-aria-label>
+          <table class="tabla tabla--incidencias">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n>Factura</th>
+                <th scope="col" data-i18n>Cliente</th>
+                <th scope="col" data-i18n>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+        <button type="button" class="boton boton--neutro incidencias__mas oculto" id="mas" data-i18n>Cargar más</button>
+      </div>
+
+      <section class="tarjeta incidencias__detalle oculto" id="detalle" aria-labelledby="titulo-detalle" aria-live="polite">
+        <h2 class="incidencias__titulo" id="titulo-detalle"></h2>
+        <div class="aviso aviso--error incidencias__error">
+          <strong id="error-registrado"></strong>
+          <span id="destinatario"></span>
+        </div>
+
+        <form id="form-contacto" novalidate>
+          <div class="campo incidencias__contacto">
+            <label for="email" data-i18n>Corregir contacto de facturación</label>
+            <input class="entrada" id="email" name="email" type="email" autocomplete="off" aria-describedby="error-email">
+            <span class="error-campo oculto" id="error-email" role="alert"></span>
+          </div>
+
+          <h3 class="incidencias__subtitulo" data-i18n>Historial de intentos</h3>
+          <ul class="incidencias__intentos" id="intentos"></ul>
+          <p class="incidencias__nota oculto" id="nota-4b" data-i18n>4b: aceptado por el proveedor sin confirmación → no se da por entregado.</p>
+
+          <div class="acciones incidencias__acciones" id="acciones">
+            <button type="button" class="boton boton--secundario incidencias__dejar" id="dejar" data-i18n>Dejar abierta</button>
+            <button type="submit" class="boton incidencias__reenviar" id="reenviar" data-i18n>Guardar y reenviar</button>
+          </div>
+        </form>
+
+        <div class="aviso aviso--exito incidencias__cerrada oculto" id="cerrada">
+          <strong data-i18n>Entrega confirmada → incidencia cerrada</strong>
+          <span data-i18n>Se actualiza la comunicación y se informa al administrador.</span>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-comunicaciones.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/incidencias.js"></script>
+</body>
+</html>

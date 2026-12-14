@@ -1,0 +1,192 @@
+/* Paquete B · 05 Clientes, 06 Ficha de cliente, 06b Editar ficha, 07 Nuevo acuerdo comercial,
+   08 Pausar suscripción, 09 Dar de baja cliente y 16 Revisión anual de tarifa.
+   Medidas de las fichas del Penpot (docs/pantallas/*.md), tablero de 1440×900; contenido desde x=272. */
+
+.solo-anotacion { display: none; }
+body.con-anotaciones .solo-anotacion { display: block; }
+.gestion .titulo { margin-top: 0; }
+.gestion .migas a { color: inherit; }
+
+/* ---------- 05 Clientes ---------- */
+.clientes .cabeza-pagina { margin-bottom: 30px; align-items: flex-start; }
+.clientes .titulo { margin-top: 12px; }
+.clientes__nuevo { width: 160px; }
+.clientes .filtros { gap: 14px; margin-bottom: 30px; flex-wrap: nowrap; }
+.clientes .filtros .campo { gap: 8px; }
+.clientes__nombre { width: 240px; }
+.clientes__sel { width: 180px; }
+.clientes__fecha { width: 200px; }
+.clientes__filtrar { width: 110px; }
+.tabla--clientes { table-layout: fixed; }
+.tabla--clientes th:nth-child(1) { width: 280px; }
+.tabla--clientes th:nth-child(2) { width: 140px; }
+.tabla--clientes th:nth-child(3) { width: 170px; }
+.tabla--clientes th:nth-child(4) { width: 160px; }
+.tabla--clientes th:nth-child(5) { width: 180px; }
+.tabla--clientes td { overflow: hidden; text-overflow: ellipsis; }
+.tabla--clientes td a { color: inherit; }
+.clientes .nota-tabla { margin-top: 26px; }
+
+/* ---------- Cabecera de la ficha (06, 08, 09) ---------- */
+.ficha__cabeza { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+.ficha__cabeza .titulo { margin: 0; font-size: 26px; flex: 0 1 auto; min-width: 0; }
+.ficha__estado { margin-left: auto; padding-inline: 18px; }
+.ficha__acciones { display: flex; gap: 10px; margin-left: 52px; }
+.ficha__acciones .boton { width: 150px; }
+.ficha__acciones .boton--secundario { width: 160px; }
+.mas-acciones { position: relative; }
+.mas-acciones > .boton { width: 170px; }
+.mas-acciones__menu { position: absolute; right: 0; top: 46px; z-index: 20; min-width: 220px; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: 0 10px 30px rgba(17, 24, 39, .15); padding: 6px; display: flex; flex-direction: column; }
+.mas-acciones__menu button, .mas-acciones__menu a { text-align: left; background: none; border: 0; padding: 9px 12px; border-radius: 4px; font-size: 14px; color: var(--texto); cursor: pointer; }
+.mas-acciones__menu button:hover, .mas-acciones__menu a:hover { background: var(--fondo-suave); text-decoration: none; }
+.mas-acciones__vacio { padding: 9px 12px; font-size: 13px; color: var(--texto-suave); }
+
+/* ---------- 06 Ficha de cliente ---------- */
+.ficha__pestanas { display: flex; border-bottom: 1px solid var(--borde); margin: -2px 0 20px; }
+.ficha__pestanas a { width: 170px; padding: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--texto-suave); }
+.ficha__pestanas a:hover { text-decoration: none; color: var(--texto); }
+.ficha__pestanas a[aria-current="true"] { color: var(--primario); text-decoration: underline 3px var(--primario); text-underline-offset: 12px; }
+.ficha__rejilla { display: grid; grid-template-columns: minmax(0, 640fr) minmax(0, 472fr); gap: 18px 24px; }
+.ficha__columna { display: flex; flex-direction: column; gap: 18px; }
+.ficha__tarjeta { border-radius: 8px; padding: 14px 18px 24px 24px; }
+.ficha__tarjeta--datos { min-height: 400px; }
+.ficha__tarjeta--contactos { min-height: 190px; }
+.ficha__tarjeta--suscripcion { min-height: 192px; }
+.ficha__tarjeta-cabeza { display: flex; justify-content: space-between; align-items: center; min-height: 34px; margin-bottom: 18px; }
+.ficha__tarjeta-cabeza .tarjeta__titulo { margin: 0; }
+.ficha__tarjeta-cabeza .boton { height: 34px; width: 90px; padding: 0; }
+.ficha__datos { margin: 0; display: grid; gap: 12px; }
+.ficha__datos div { display: flex; flex-direction: column; gap: 4px; }
+.ficha__datos dt { font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+.ficha__datos dd { margin: 0; font-size: 15px; color: var(--texto); overflow-wrap: anywhere; }
+.ficha__contactos { list-style: none; margin: -8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ficha__contactos li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ficha__contactos strong { display: block; font-size: 14px; font-weight: 600; }
+.ficha__contactos small { display: block; font-size: 12px; color: var(--texto-suave); margin-top: 2px; }
+.ficha__contactos .insignia { margin-right: 18px; padding-inline: 12px; }
+.ficha__plan { margin: 6px 0 0; font-size: 14px; }
+.ficha__plan + p { margin: 10px 0 0; font-size: 14px; color: var(--texto-suave); }
+.ficha__plan + p + p { margin: 10px 0 0; font-size: 14px; color: var(--texto-suave); }
+.ficha__botones { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.ficha__botones .boton { height: 36px; }
+.ficha__botones #pausar { width: 120px; }
+.ficha__botones #revision { width: 150px; }
+.ficha__botones #baja { width: 130px; }
+.ficha__historial { margin-top: 30px; }
+.ficha__historial h2 { font-size: 16px; font-weight: 700; margin: 0 0 14px; }
+.tabla--historial th:nth-child(1) { width: 200px; }
+.tabla--historial th:nth-child(2) { width: 160px; }
+.tabla--historial th:nth-child(3) { width: 380px; }
+.tabla--historial th:nth-child(4) { width: 180px; }
+.tabla--historial td { height: 40px; }
+.tabla--historial td a { color: inherit; }
+.ficha__mas { margin-top: 12px; }
+
+/* ---------- Formularios con panel lateral (06b, 07) ---------- */
+.formulario-lateral { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 352px); gap: 24px; align-items: start; margin-top: 22px; }
+.formulario-lateral__tarjeta { border-radius: 8px; padding: 20px 24px 30px; }
+.formulario-lateral__tarjeta h2 { font-size: 16px; font-weight: 700; margin: 6px 0 14px; }
+.formulario-lateral__panel { display: flex; flex-direction: column; gap: 20px; }
+.aviso--lateral { border-left-width: 5px; padding: 14px 18px 14px 15px; min-height: 64px; }
+.aviso--lateral span { display: block; color: var(--texto); }
+.aviso--lateral span + span { margin-top: 22px; }
+.formulario-lateral .rejilla-2 { gap: 18px 32px; }
+.formulario-lateral .campo + .campo, .formulario-lateral .campo + .rejilla-2, .formulario-lateral .rejilla-2 + .campo, .formulario-lateral .rejilla-2 + .rejilla-2 { margin-top: 18px; }
+.formulario-lateral__pie { display: flex; justify-content: flex-end; gap: 12px; margin-top: 40px; }
+.formulario-lateral__pie .boton { width: 160px; }
+.editar__recargar { width: 200px; }
+.editar__contactos { border: 0; padding: 0; margin: 38px 0 0; }
+.editar__contactos legend { padding: 0; margin-bottom: 12px; }
+.editar__lista { display: flex; flex-wrap: wrap; gap: 12px 0; }
+.editar__lista .casilla { width: 264px; }
+.editar__lista input { width: 18px; height: 18px; margin: 0; }
+.editar__mas { margin-top: 28px; }
+.editar__mas summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primario); margin-bottom: 18px; }
+.editar__nif { margin-top: 12px; }
+#guardar { width: 196px; }
+
+/* 07 Nuevo acuerdo comercial */
+.acuerdo__fuera { color: var(--error); font-size: 12px; margin: 2px 0 0; }
+.acuerdo__contrato { margin-top: 30px; }
+.acuerdo__zona { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 90px; background: var(--fondo-suave); border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; text-align: center; padding: 12px; color: var(--texto-suave); }
+.acuerdo__zona.arrastrando, .acuerdo__zona:focus-within { border-color: var(--primario); }
+.acuerdo__zona[aria-invalid="true"] { border-color: var(--error); }
+.acuerdo__zona input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.acuerdo__adjunto { color: var(--exito); font-size: 13px; font-weight: 600; }
+.acuerdo__prorrateo { margin-top: 22px; background: var(--primario-suave); border-radius: 8px; padding: 16px 20px; min-height: 80px; }
+.acuerdo__prorrateo strong { display: block; color: var(--primario); font-size: 14px; }
+.acuerdo__prorrateo span { display: block; font-size: 13px; margin-top: 12px; }
+.acuerdo .formulario-lateral__pie { margin-top: 56px; }
+.acuerdo #guardar { width: 228px; }
+
+/* ---------- Diálogos sobre la ficha (08, 09) ---------- */
+.modal-ficha::backdrop { background: rgba(17, 24, 39, .45); }
+dialog.dialogo.modal-ficha { padding: 22px 28px 30px; }
+.modal-ficha__cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.modal-ficha__cabeza h2 { margin: 10px 0 0; font-size: 20px; }
+.modal-ficha__cerrar { width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid var(--borde); background: var(--fondo-suave); border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.modal-ficha__pie { display: flex; justify-content: flex-end; gap: 12px; margin-top: 50px; }
+.modal-ficha__pie .boton:first-child { width: 140px; }
+dialog.pausar { max-width: 560px; }
+.pausar__ayuda { margin: 12px 0 28px; font-size: 12px; color: var(--texto-suave); }
+.pausar .rejilla-2 { gap: 24px; margin-top: 20px; }
+.pausar .aviso { margin-top: 30px; border-left-width: 5px; min-height: 60px; }
+.pausar #confirmar { width: 200px; }
+dialog.baja { max-width: 600px; }
+.baja__pasos { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.baja .aviso { margin-top: 26px; border-left-width: 5px; min-height: 64px; }
+.baja__bloqueo { margin: 22px 0 14px; font-size: 13px; }
+.baja .casilla + .casilla { margin-top: 12px; }
+.baja .casilla input { width: 18px; height: 18px; margin: 0; }
+.baja__motivo { margin-top: 24px; }
+.baja #confirmar { width: 240px; }
+
+/* ---------- 16 Revisión anual de tarifa ---------- */
+.revision .titulo { margin-bottom: 22px; }
+.revision__aviso { border-left-width: 5px; min-height: 64px; padding: 12px 18px 12px 15px; }
+.revision__aviso span { display: block; color: var(--texto); }
+.revision__columnas { display: grid; grid-template-columns: minmax(0, 540fr) minmax(0, 572fr); gap: 24px; margin-top: 20px; }
+.revision__tarjeta { border-radius: 8px; min-height: 360px; padding: 20px 24px; display: flex; flex-direction: column; }
+.revision__tarjeta .tarjeta__titulo { margin-bottom: 0; }
+.grafico { display: flex; align-items: flex-end; gap: 14px; height: 270px; margin-top: 6px; padding-left: 4px; }
+.grafico__barra { width: 26px; flex: 0 0 26px; background: #93C5FD; border-radius: 3px; min-height: 2px; }
+.grafico__barra--alta { background: var(--primario); }
+.revision__total { margin: 12px 0 0; font-size: 13px; color: var(--texto-suave); }
+.revision__dato { margin-top: 28px; }
+.revision__dato .etiqueta { display: block; }
+.revision__actual { display: block; font-size: 18px; margin-top: 4px; }
+.revision__propuesta { display: block; font-size: 22px; font-weight: 700; color: var(--primario); margin-top: 4px; }
+.revision__efectiva { margin: 16px 0 0; font-size: 13px; color: var(--texto-suave); }
+.revision__botones { display: flex; justify-content: flex-end; gap: 12px; margin-top: auto; padding-bottom: 10px; }
+.revision__botones .boton:first-child { width: 140px; }
+.revision__botones .boton:last-child { width: 200px; }
+.revision__error { margin-top: 26px; border-left-width: 5px; min-height: 64px; padding: 12px 18px 12px 15px; }
+.revision__error span { display: block; color: var(--texto); }
+.revision__nota { margin-top: 26px; font-size: 13px; color: var(--texto-suave); }
+
+/* ---------- Tableta y móvil (NFR5) ---------- */
+@media (max-width: 1100px) {
+  .clientes .filtros { flex-wrap: wrap; }
+  .ficha__cabeza { flex-wrap: wrap; }
+  .ficha__estado { margin-left: 0; }
+  .ficha__acciones { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .ficha__rejilla, .formulario-lateral, .revision__columnas { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .clientes__nombre, .clientes__sel, .clientes__fecha, .clientes__filtrar { width: 100%; }
+  .clientes .filtros > * { flex: 1 1 100%; }
+  .ficha__pestanas { overflow-x: auto; }
+  .ficha__pestanas a { width: auto; flex: 0 0 auto; margin-right: 24px; }
+  .ficha__acciones .boton, .mas-acciones, .mas-acciones > .boton { width: 100%; }
+  .ficha__acciones > * { flex: 1 1 100%; }
+  .editar__lista .casilla { width: 100%; }
+  .formulario-lateral__pie, .modal-ficha__pie, .revision__botones { flex-direction: column-reverse; }
+  .formulario-lateral__pie .boton, .modal-ficha__pie .boton, .revision__botones .boton, .acuerdo #guardar, #guardar, .pausar #confirmar, .baja #confirmar { width: 100%; }
+  .grafico { gap: 6px; }
+  .grafico__barra { flex: 1 1 0; width: auto; }
+}
+
+/* Diálogo «+ Añadir» contacto (06) */
+#form-contacto .campo + .campo, #form-contacto .campo + .rejilla-2 { margin-top: 14px; }
+#form-contacto .modal-ficha__pie { margin-top: 28px; }
+#form-contacto #error-contacto { margin-bottom: 14px; }

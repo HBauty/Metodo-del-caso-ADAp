@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista previa · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-12 pasos 3-7 · CU-10 ext. 3a">
+  <main class="contenido vista-previa" id="contenido">
+    <p class="migas" id="migas"></p>
+    <h1 class="titulo vista-previa__titulo" data-i18n>Vista previa</h1>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="vista-previa__rejilla oculto" id="rejilla">
+      <section class="panel-pdf" id="pdf" aria-label="Vista previa PDF" data-i18n-aria-label></section>
+
+      <section class="tarjeta validaciones" aria-labelledby="t-val">
+        <h2 class="tarjeta__titulo" id="t-val" data-i18n>Validaciones</h2>
+        <ul class="validaciones__lista">
+          <li><span class="validaciones__icono" id="v-fiscales"></span><span data-i18n>Datos fiscales completos</span></li>
+          <li><span class="validaciones__icono" id="v-numeracion"></span><span data-i18n>Numeración correlativa reservada</span></li>
+          <li><span class="validaciones__icono" id="v-importe"></span><span data-i18n>Importe y vencimiento</span></li>
+        </ul>
+
+        <div class="aviso aviso--aviso oculto" id="aprobacion" role="status">
+          <strong id="aprobacion-titulo"></strong>
+          <span id="aprobacion-texto"></span>
+        </div>
+
+        <button type="button" class="boton boton--bloque oculto" id="solicitar" data-i18n>Solicitar aprobación</button>
+        <button type="button" class="boton boton--bloque" id="emitir" data-i18n>Emitir y enviar</button>
+        <p class="validaciones__nota oculto" id="nota-emitir"></p>
+        <a class="enlace-boton validaciones__editar oculto" id="editar" data-i18n>Modificar borrador</a>
+
+        <div class="aviso aviso--error oculto" id="fiscales" role="alert">
+          <strong data-i18n>Ext. 3a · Datos fiscales incompletos</strong>
+          <span data-i18n>Se bloquea la emisión y se listan los errores.</span>
+          <ul id="fiscales-lista"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/factura-vista-previa.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asignar rol y cartera · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/acceso.css">
+</head>
+<body data-pagina="usuario-asignar" data-seccion="usuarios" data-cu="CU-02 pasos 1-4">
+  <main class="contenido asignar" id="contenido">
+    <p class="migas"><a href="/usuarios.html" data-i18n>Usuarios y permisos</a>  /  <span id="miga"></span></p>
+    <h1 class="titulo asignar__titulo" id="titulo"></h1>
+
+    <div id="error-pagina" class="oculto" role="alert" tabindex="-1"></div>
+    <a class="asignar__recuperar oculto" id="abrir-ficha"></a>
+    <p class="oculto" id="carga" role="status" data-i18n>Cargando permisos…</p>
+
+    <form id="form-asignar" novalidate>
+      <div class="asignar__columnas">
+        <section class="tarjeta asignar__tarjeta" aria-labelledby="paso-1">
+          <h2 class="asignar__paso" id="paso-1" data-i18n>1 · Empleado</h2>
+          <div class="campo">
+            <label for="email" data-i18n>Correo corporativo</label>
+            <input class="entrada" id="email" name="email" type="email" autocomplete="off" maxlength="255" required placeholder="nombre@turbine.es" data-i18n-placeholder disabled>
+          </div>
+
+          <h2 class="asignar__paso" id="paso-2" data-i18n>2 · Rol</h2>
+          <div class="campo">
+            <label for="rol" data-i18n>Rol asignado</label>
+            <select class="entrada" id="rol" name="rol" required aria-describedby="ayuda-rol" disabled></select>
+            <p class="asignar__ayuda" id="ayuda-rol" data-i18n>SuperAdmin puede asignar Administrador; Administrador solo Lector.</p>
+          </div>
+
+          <fieldset class="asignar__estado">
+            <legend class="etiqueta" data-i18n>Estado de la cuenta</legend>
+            <label class="casilla"><input type="checkbox" id="activa" name="activa" checked disabled> <span data-i18n>Cuenta activa</span></label>
+            <p class="asignar__aviso-baja oculto" id="aviso-baja" data-i18n>Al guardar se desactivará la cuenta y se cerrarán de inmediato sus sesiones (FR4).</p>
+          </fieldset>
+        </section>
+
+        <section class="tarjeta asignar__tarjeta" aria-labelledby="paso-3">
+          <h2 class="asignar__paso" id="paso-3" data-i18n>3 · Cartera de clientes</h2>
+          <input class="entrada asignar__filtro" id="filtro" type="search" placeholder="Filtrar clientes…" data-i18n-placeholder aria-label="Filtrar clientes…" data-i18n-aria-label disabled>
+          <fieldset class="asignar__clientes" id="clientes" name="clientes" disabled>
+            <legend class="sr-only" data-i18n>Cartera de clientes</legend>
+          </fieldset>
+          <p class="asignar__contador" id="contador" aria-live="polite"></p>
+          <p class="asignar__contador oculto" id="clientes-no-disponibles"></p>
+        </section>
+      </div>
+
+      <div class="asignar__pie">
+        <p class="asignar__nota" data-i18n>Al guardar se valida el privilegio y se registra en el log inmutable (paso 4).</p>
+        <div class="acciones">
+          <a class="boton boton--secundario" href="/usuarios.html" data-i18n>Cancelar</a>
+          <button class="boton" type="submit" id="guardar" data-i18n disabled>Guardar permisos</button>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-acceso.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/usuario-asignar.js"></script>
+</body>
+</html>

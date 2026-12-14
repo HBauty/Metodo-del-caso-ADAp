@@ -1,0 +1,93 @@
+/* Paquete C2 · 15 Aprobaciones pendientes, 15b Solicitud ya resuelta, 17 Cobros y conciliación y 20 Generar comprobante.
+   Medidas de las fichas del Penpot (docs/pantallas/*.md), tablero de 1440×900; el contenido empieza en x=272. */
+
+.aprobaciones .titulo, .cobros .titulo { margin-top: 0; }
+.c2-etiqueta { display: block; font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+.c2-panel { border: 1px solid var(--borde); border-radius: 8px; background: var(--blanco); padding: 20px 24px 24px; }
+.c2-panel__titulo { margin: 0; font-size: 18px; font-weight: 700; color: var(--texto); line-height: 24px; }
+.c2-aviso { border-left-width: 5px; min-height: 64px; padding: 10px 18px 10px 15px; }
+.c2-aviso strong { font-size: 14px; }
+.c2-aviso span { display: block; color: var(--texto); }
+
+/* ---------- 15 Aprobaciones pendientes (CU-14) ---------- */
+.aprobaciones__rejilla { display: grid; grid-template-columns: 560px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 50px; }
+.tabla--aprobaciones th:nth-child(1) { width: 220px; }
+.tabla--aprobaciones th:nth-child(2) { width: 200px; }
+.aprobaciones__panel { min-height: 620px; }
+.aprobaciones__panel.resuelta { min-height: 300px; }
+.aprobaciones__panel .c2-panel__titulo { margin-top: 2px; }
+.aprobaciones__solicitante { margin: 12px 0 0; font-size: 12px; color: var(--texto-suave); }
+.aprobaciones__datos { margin: 26px 0 0; }
+.aprobaciones__datos dt { font-size: 12px; font-weight: 600; color: var(--texto-suave); line-height: 16px; }
+.aprobaciones__datos dd { margin: 2px 0 8px; font-size: 15px; color: var(--texto); line-height: 20px; }
+.aprobaciones__comentario { margin-top: 26px; gap: 4px; }
+.aprobaciones__comentario .entrada { width: 100%; }
+#error-panel, #error-revision { margin-top: 12px; }
+.aprobaciones__acciones { display: grid; grid-template-columns: 140px 140px 200px; gap: 12px; margin-top: 30px; }
+.aprobaciones__notas { margin-top: 30px; font-size: 12px; line-height: 20px; color: var(--texto-suave); }
+.aprobaciones__notas p { margin: 0; }
+.aprobaciones__resuelta { margin-top: 24px; }
+.aprobaciones__resuelta-acciones { display: grid; grid-template-columns: 200px 200px; gap: 12px; margin-top: 30px; }
+.aprobaciones__resuelta-acciones .boton:disabled { opacity: 1; background: var(--fondo-suave); border-color: var(--borde); color: var(--texto); }
+.aprobaciones__panel.resuelta .c2-panel__titulo { font-size: 16px; }
+
+/* ---------- 17 Cobros y conciliación (CU-09) ---------- */
+.cobros .subtitulo { font-size: 13px; margin-top: 9px; }
+.cobros .tabla-contenedor { margin-top: 26px; }
+.tabla--cobros th:nth-child(1) { width: 120px; }
+.tabla--cobros th:nth-child(2) { width: 180px; }
+.tabla--cobros th:nth-child(3) { width: 230px; }
+.tabla--cobros th:nth-child(4) { width: 130px; }
+.tabla--cobros th:nth-child(5) { width: 190px; }
+.tabla--cobros th:nth-child(6) { width: 120px; }
+.cobros__revision { margin-top: 34px; min-height: 300px; display: flex; flex-direction: column; }
+.cobros__revision .c2-panel__titulo { font-size: 16px; }
+.cobros__cuerpo { display: grid; grid-template-columns: 640px minmax(0, 1fr); gap: 24px; margin-top: 9px; }
+.cobros__campos { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; margin-top: 18px; }
+.cobros__campos .campo { gap: 4px; }
+.cobros__regla { margin: 6px 0 0; font-size: 13px; line-height: 22px; color: var(--texto-suave); }
+.cobros__regla strong { display: block; font-weight: 600; color: var(--texto); }
+.cobros__regla ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.cobros__regla li::before { content: "· "; }
+.cobros__pie { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 40px; }
+.cobros__pie .boton { width: 208px; }
+
+/* ---------- 20 Generar comprobante (CU-15) ---------- */
+.comprobante .migas { margin: 0; }
+.comprobante .migas a { color: inherit; }
+.comprobante__form .campo { gap: 4px; }
+.comprobante .titulo { margin-top: 4px; }
+.comprobante__rejilla { display: grid; grid-template-columns: 640px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 22px; }
+.comprobante__form { min-height: 560px; padding: 22px 24px 40px; display: flex; flex-direction: column; }
+.comprobante__form fieldset + .campo { margin-top: 34px; }
+.comprobante__tipos { border: 0; margin: 30px 0 0; padding: 0; }
+.comprobante__tipos legend { padding: 0; }
+.comprobante__opciones { display: flex; gap: 0; margin-top: 10px; }
+.comprobante__opciones label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--texto); cursor: pointer; }
+.comprobante__opciones label:nth-child(1) { width: 124px; }
+.comprobante__opciones label:nth-child(2) { width: 110px; }
+.comprobante__opciones input { appearance: none; margin: 0; width: 18px; height: 18px; border: 1px solid var(--borde); border-radius: 4px; background: var(--blanco); display: grid; place-content: center; cursor: pointer; }
+.comprobante__opciones input:checked { background: var(--primario); border-color: var(--primario); }
+.comprobante__opciones input:checked::after { content: "✓"; color: var(--blanco); font-size: 13px; font-weight: 700; line-height: 1; }
+.comprobante__opciones input:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.comprobante__datos { margin-top: 36px; min-height: 150px; background: var(--fondo-suave); border: 1px solid var(--borde); border-radius: 8px; padding: 18px 20px; font-size: 13px; line-height: 24px; }
+.comprobante__datos h2 { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--texto-suave); }
+.comprobante__datos p { margin: 0; color: var(--texto); }
+.comprobante__pie { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 48px; }
+.comprobante__pie .boton { width: 224px; }
+.comprobante__avisos { display: flex; flex-direction: column; gap: 16px; }
+.comprobante__generado { border: 1px solid var(--exito); border-radius: 8px; background: var(--exito-suave); padding: 22px 19px 8px; min-height: 120px; }
+.comprobante__generado strong { display: block; color: var(--exito); font-size: 15px; font-weight: 700; }
+.comprobante__generado p { margin: 6px 0 10px; font-size: 13px; }
+.comprobante__generado .boton { width: 200px; height: 34px; }
+
+/* ---------- Tableta y móvil (NFR5) ---------- */
+@media (max-width: 1100px) {
+  .aprobaciones__rejilla, .cobros__cuerpo, .comprobante__rejilla { grid-template-columns: 1fr; }
+  .aprobaciones__panel, .comprobante__form { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .aprobaciones__acciones, .aprobaciones__resuelta-acciones, .cobros__campos { grid-template-columns: 1fr; }
+  .cobros__pie .boton, .comprobante__pie .boton { width: 100%; }
+  .comprobante__opciones { flex-wrap: wrap; gap: 12px 0; }
+}

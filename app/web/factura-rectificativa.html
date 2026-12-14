@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factura rectificativa · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-12 ext. 1a">
+  <main class="contenido rectificativa" id="contenido">
+    <p class="migas" id="migas"></p>
+    <h1 class="titulo" id="titulo"></h1>
+
+    <div class="aviso aviso--info rectificativa__info">
+      <strong data-i18n>Las facturas emitidas no se editan (NFR12)</strong>
+      <span data-i18n>Se crea una factura rectificativa vinculada a la original.</span>
+    </div>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <form id="form" class="oculto" novalidate>
+      <div class="rectificativa__rejilla">
+        <section class="tarjeta rectificativa__original" aria-labelledby="t-original">
+          <h2 class="tarjeta__titulo" id="t-original"></h2>
+          <dl class="rectificativa__dl">
+            <dt data-i18n>Concepto</dt><dd id="o-concepto"></dd>
+            <dt data-i18n>Base</dt><dd id="o-base"></dd>
+            <dt data-i18n>IVA</dt><dd id="o-iva"></dd>
+            <dt data-i18n>Total</dt><dd id="o-total"></dd>
+          </dl>
+        </section>
+
+        <section class="tarjeta rectificativa__nueva" aria-labelledby="t-nueva">
+          <h2 class="tarjeta__titulo" id="t-nueva"></h2>
+          <div class="campo">
+            <label for="motivo_rectificacion" data-i18n>Motivo de la rectificación</label>
+            <select class="entrada" id="motivo_rectificacion" name="motivo_rectificacion" required>
+              <option value="Descuento no aplicado (error)" data-i18n>Descuento no aplicado (error)</option>
+              <option value="Error en el importe" data-i18n>Error en el importe</option>
+              <option value="Error en los datos fiscales" data-i18n>Error en los datos fiscales</option>
+              <option value="Anulación de la factura" data-i18n>Anulación de la factura</option>
+              <option value="Otro motivo" data-i18n>Otro motivo</option>
+            </select>
+          </div>
+          <div class="rejilla-2">
+            <div class="campo">
+              <label for="nueva_base" data-i18n>Nueva base</label>
+              <input class="entrada" id="nueva_base" name="nueva_base" inputmode="decimal" required aria-describedby="error-nueva_base">
+              <span class="error-campo" id="error-nueva_base"></span>
+            </div>
+            <div class="campo">
+              <label for="diferencia" data-i18n>Diferencia</label>
+              <output class="entrada rectificativa__diferencia" id="diferencia" for="nueva_base" aria-live="polite">—</output>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="observaciones" data-i18n>Observaciones</label>
+            <input class="entrada" id="observaciones" name="observaciones">
+          </div>
+        </section>
+      </div>
+
+      <div class="acciones rectificativa__botones">
+        <a class="boton boton--secundario" id="cancelar" data-i18n>Cancelar</a>
+        <button type="submit" class="boton" data-i18n>Vista previa</button>
+      </div>
+    </form>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/factura-rectificativa.js"></script>
+</body>
+</html>

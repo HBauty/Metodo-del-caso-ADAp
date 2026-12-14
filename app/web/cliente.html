@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha de cliente · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+  <link rel="stylesheet" href="/css/paginas/notas.css">
+</head>
+<body data-pagina="cliente" data-seccion="clientes" data-cu="CU-06 · CU-03 · CU-04 · CU-07 · CU-13">
+  <main class="contenido gestion ficha" id="contenido">
+    <div id="cabecera"></div>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div id="cuerpo" class="oculto">
+      <nav class="ficha__pestanas" aria-label="Secciones de la ficha" data-i18n-aria-label>
+        <a href="#datos" aria-current="true" data-i18n>Datos fiscales</a>
+        <a href="#contactos" data-i18n>Contactos</a>
+        <a href="#suscripcion" data-i18n>Suscripción</a>
+        <a href="#historial" data-i18n>Historial de facturas</a>
+        <a href="#notas-aclaratorias" data-i18n>Notas aclaratorias</a>
+      </nav>
+
+      <div class="ficha__rejilla">
+        <section class="tarjeta ficha__tarjeta ficha__tarjeta--datos" id="datos" aria-labelledby="t-datos">
+          <div class="ficha__tarjeta-cabeza">
+            <h2 class="tarjeta__titulo" id="t-datos" data-i18n>Datos fiscales</h2>
+            <a class="boton boton--secundario oculto" id="editar" data-i18n>Editar</a>
+          </div>
+          <dl class="ficha__datos">
+            <div><dt data-i18n>Razón social</dt><dd id="razon_social"></dd></div>
+            <div><dt data-i18n>NIF</dt><dd id="nif"></dd></div>
+            <div><dt data-i18n>Dirección fiscal</dt><dd id="direccion"></dd></div>
+            <div><dt data-i18n>Idioma de facturación</dt><dd id="idioma"></dd></div>
+            <div><dt data-i18n>Sector / Etiquetas</dt><dd id="sector"></dd></div>
+            <div><dt data-i18n>Comercial</dt><dd id="comercial"></dd></div>
+          </dl>
+        </section>
+
+        <div class="ficha__columna">
+          <section class="tarjeta ficha__tarjeta ficha__tarjeta--contactos" id="contactos" aria-labelledby="t-contactos">
+            <div class="ficha__tarjeta-cabeza">
+              <h2 class="tarjeta__titulo" id="t-contactos" data-i18n>Contactos</h2>
+              <button type="button" class="boton boton--secundario oculto" id="anadir" data-i18n>+ Añadir</button>
+            </div>
+            <ul class="ficha__contactos" id="lista-contactos"></ul>
+          </section>
+
+          <section class="tarjeta ficha__tarjeta ficha__tarjeta--suscripcion" id="suscripcion" aria-labelledby="t-suscripcion">
+            <h2 class="tarjeta__titulo" id="t-suscripcion" data-i18n>Suscripción</h2>
+            <p class="ficha__plan" id="plan"></p>
+            <p id="cuota"></p>
+            <p id="proxima"></p>
+            <div class="ficha__botones">
+              <a class="boton boton--secundario oculto" id="pausar" data-i18n>Pausar</a>
+              <a class="boton boton--secundario oculto" id="revision" data-i18n>Revisión anual</a>
+              <a class="boton boton--peligro oculto" id="baja" data-i18n>Dar de baja</a>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="ficha__historial" id="historial" aria-labelledby="t-historial">
+        <h2 id="t-historial" data-i18n>Historial de facturas</h2>
+        <div class="tabla-contenedor" tabindex="0" role="region" aria-labelledby="t-historial">
+          <table class="tabla tabla--historial">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n>Nº</th>
+                <th scope="col" data-i18n>Fecha</th>
+                <th scope="col" data-i18n>Concepto</th>
+                <th scope="col" data-i18n>Importe</th>
+                <th scope="col" data-i18n>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="filas-historial"></tbody>
+          </table>
+        </div>
+        <button type="button" class="boton boton--neutro ficha__mas oculto" id="mas-historial" data-i18n>Cargar más</button>
+      </section>
+      <section class="tarjeta notas oculto" id="notas-aclaratorias" data-notas-de="clientes" aria-labelledby="titulo-notas"></section>
+    </div>
+
+    <dialog class="dialogo" id="dialogo-contacto" aria-labelledby="t-contacto">
+      <form id="form-contacto" method="dialog" novalidate>
+        <h2 id="t-contacto" data-i18n>Añadir contacto</h2>
+        <div id="error-contacto" class="oculto" role="alert"></div>
+        <div class="campo"><label for="c-nombre" data-i18n>Nombre</label><input class="entrada" id="c-nombre" name="nombre" maxlength="150" required autocomplete="off"></div>
+        <div class="campo"><label for="c-email" data-i18n>Correo electrónico</label><input class="entrada" id="c-email" name="email" type="email" maxlength="255" required autocomplete="off"></div>
+        <div class="rejilla-2">
+          <div class="campo"><label for="c-telefono" data-i18n>Teléfono</label><input class="entrada" id="c-telefono" name="telefono" maxlength="30" autocomplete="off"></div>
+          <div class="campo"><label for="c-tipo" data-i18n>Tipo de contacto</label>
+            <select class="entrada" id="c-tipo" name="tipo_contacto">
+              <option value="FACTURACION" data-i18n>Facturación / cobros</option>
+              <option value="PRINCIPAL" data-i18n>Dirección</option>
+              <option value="TECNICO" data-i18n>Técnico</option>
+              <option value="OTRO" data-i18n>Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-ficha__pie">
+          <button type="button" class="boton boton--secundario" id="cancelar-contacto" data-i18n>Cancelar</button>
+          <button type="submit" class="boton" data-i18n>Guardar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/i18n/en-notas.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/notas.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/cliente.js"></script>
+</body>
+</html>

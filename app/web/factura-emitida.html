@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factura emitida · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-12 pasos 6-7 · CU-10 paso 4">
+  <main class="contenido emitida" id="contenido">
+    <p class="migas" id="migas"></p>
+    <h1 class="titulo" data-i18n>Factura emitida</h1>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <section class="emitida__centro oculto" id="centro" aria-labelledby="emitida-titulo">
+      <div class="emitida__check" aria-hidden="true">✓</div>
+      <h2 id="emitida-titulo"></h2>
+      <p id="emitida-envio"></p>
+      <p id="emitida-vence"></p>
+      <div class="aviso aviso--error emitida__fallo oculto" id="fallo" role="alert">
+        <strong data-i18n>Ext. 7a · Falla el envío</strong>
+        <span data-i18n>Factura conservada; se abre incidencia (CU-17).</span>
+      </div>
+      <div class="acciones emitida__acciones">
+        <a class="boton" id="ver" data-i18n>Ver factura</a>
+        <a class="boton boton--secundario" href="/facturas.html" data-i18n>Volver a facturas</a>
+      </div>
+    </section>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/factura-emitida.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generar comprobante · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion-c2.css">
+</head>
+<body data-pagina="comprobante" data-seccion="facturas" data-cu="CU-15 Generar comprobante">
+  <main class="contenido comprobante" id="contenido">
+    <nav class="migas" aria-label="Ruta" data-i18n-aria-label>
+      <a href="/facturas.html" data-i18n>Facturas</a><span id="miga-factura" class="oculto">  /  <a id="enlace-factura" href="/facturas.html"></a></span>  /  <span data-i18n>Comprobante</span>
+    </nav>
+    <h1 class="titulo" data-i18n>Generar comprobante</h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="comprobante__rejilla">
+      <form class="c2-panel comprobante__form" id="form" novalidate>
+        <div class="campo">
+          <label for="cliente" class="c2-etiqueta" data-i18n>Cliente</label>
+          <select class="entrada" id="cliente" name="cliente" required></select>
+        </div>
+        <fieldset class="comprobante__tipos">
+          <legend class="c2-etiqueta" data-i18n>Tipo de operación</legend>
+          <div class="comprobante__opciones">
+            <label><input type="radio" name="tipo" value="FACTURA"> <span data-i18n>Factura</span></label>
+            <label><input type="radio" name="tipo" value="COBRO"> <span data-i18n>Cobro</span></label>
+            <label><input type="radio" name="tipo" value="NOTIFICACION"> <span data-i18n>Notificación</span></label>
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="operacion" class="c2-etiqueta" data-i18n>Operación</label>
+          <select class="entrada" id="operacion" name="operacion" required></select>
+        </div>
+        <section class="comprobante__datos" aria-labelledby="datos-titulo" aria-live="polite">
+          <h2 id="datos-titulo" data-i18n>Datos del comprobante</h2>
+          <div id="datos"></div>
+        </section>
+        <div class="comprobante__pie">
+          <button type="submit" class="boton" id="generar" data-i18n>Generar PDF</button>
+        </div>
+      </form>
+
+      <div class="comprobante__avisos" aria-live="polite">
+        <div class="aviso aviso--error c2-aviso oculto" id="aviso-2a" role="alert">
+          <strong data-i18n>Ext. 2a · Operación inexistente</strong>
+          <span data-i18n>No se genera el comprobante.</span>
+        </div>
+        <div class="aviso aviso--aviso c2-aviso oculto" id="aviso-3a">
+          <strong data-i18n>Ext. 3a · Cobro o entrega sin confirmar</strong>
+          <span data-i18n>No se permite afirmar que se ha cobrado/entregado.</span>
+        </div>
+        <div class="aviso aviso--error c2-aviso oculto" id="aviso-5a" role="alert">
+          <strong data-i18n>Ext. 5a · Error de generación</strong>
+          <span data-i18n>No se guarda un documento incompleto.</span>
+        </div>
+        <div class="comprobante__generado oculto" id="generado" role="status">
+          <strong data-i18n>Comprobante generado</strong>
+          <p data-i18n>Guardado y asociado al cliente y a la operación.</p>
+          <button type="button" class="boton boton--secundario" id="descargar" data-i18n>Descargar PDF</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion-c2.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/comprobante.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modificar borrador · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-11 Modificar factura en borrador">
+  <main class="contenido factura-form" id="contenido">
+    <p class="migas" id="migas"></p>
+    <div class="factura__titulo factura-form__titulo">
+      <h1 class="titulo" id="titulo"></h1>
+      <span id="estado"></span>
+    </div>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="factura-form__rejilla oculto" id="rejilla">
+      <form class="tarjeta factura-form__tarjeta" id="form" novalidate>
+        <fieldset class="factura-form__campos" id="campos">
+          <div class="campo">
+            <label for="cliente" data-i18n>Cliente</label>
+            <select class="entrada" id="cliente" disabled></select>
+          </div>
+          <div class="campo">
+            <label for="concepto" data-i18n>Concepto</label>
+            <input class="entrada" id="concepto" name="concepto" required>
+          </div>
+          <div class="rejilla-2">
+            <div class="campo">
+              <label for="importe" id="importe-etiqueta" data-i18n>Importe (sin IVA)</label>
+              <input class="entrada" id="importe" name="subtotal" inputmode="decimal" required>
+            </div>
+            <div class="campo">
+              <label for="fecha_vencimiento" data-i18n>Vencimiento</label>
+              <input class="entrada" id="fecha_vencimiento" name="fecha_vencimiento" type="date">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="condiciones" data-i18n>Condiciones</label>
+            <input class="entrada" id="condiciones" name="condiciones">
+          </div>
+        </fieldset>
+        <div class="acciones factura-form__botones">
+          <button type="submit" class="boton boton--secundario" value="guardar" data-i18n>Guardar borrador</button>
+          <button type="submit" class="boton" value="emitir" data-i18n>Guardar y emitir</button>
+        </div>
+      </form>
+
+      <aside class="aviso aviso--error factura-form__alerta oculto" id="emitida" role="alert">
+        <strong data-i18n>Ext. 1a · Factura ya emitida</strong>
+        <span data-i18n>No editable: genera una rectificativa.</span>
+        <a class="boton boton--secundario factura-form__ir" id="ir-rectificativa" data-i18n>Ir a rectificativa</a>
+      </aside>
+    </div>
+    <p class="nota-tabla oculto" id="nota" data-i18n>Al guardar se registra en el log de auditoría.</p>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/factura-borrador.js"></script>
+</body>
+</html>

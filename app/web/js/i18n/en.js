@@ -1,0 +1,33 @@
+/* Traducciones al inglés de la estructura común (NFR4). Cada módulo añade su archivo:
+   js/i18n/en-acceso.js, en-gestion.js, en-facturacion.js, en-comunicaciones.js.
+   La clave es el texto en español tal cual aparece en el Penpot. */
+TH.registrarTraducciones("en", {
+  "Bandeja de entrada": "Inbox",
+  "Clientes": "Clients",
+  "Facturas": "Invoices",
+  "Cobros y conciliación": "Payments & reconciliation",
+  "Aprobaciones": "Approvals",
+  "Incidencias de correo": "Email incidents",
+  "Recordatorios": "Reminders",
+  "Usuarios y permisos": "Users & permissions",
+  "Facturación": "Billing",
+  "Cerrar sesión": "Log out",
+  "Buscar cliente, factura o NIF…": "Search client, invoice or tax ID…",
+  "Buscar": "Search",
+  "Abrir menú": "Open menu",
+  "Lector": "Reader",
+  "Administrador": "Administrator",
+  "Superadministrador": "Super administrator",
+  "Pendiente de rol": "Pending role",
+  "Error inesperado": "Unexpected error",
+  "Debes iniciar sesión con una cuenta activa.": "You must log in with an active account.",
+  "No tienes permiso para esta operación.": "You do not have permission for this operation.",
+  "El cliente no pertenece a tu cartera.": "The client is not in your portfolio.",
+  "Otro usuario ha modificado estos datos. Recarga para ver la versión actual.": "Another user has changed this data. Reload to see the current version.",
+  "Guardar": "Save",
+  "Cancelar": "Cancel",
+  "Volver": "Back",
+  "Filtrar": "Filter",
+  "Todos": "All",
+  "Todas": "All",
+});

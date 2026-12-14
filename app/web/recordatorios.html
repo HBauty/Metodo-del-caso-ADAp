@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración de recordatorios · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/comunicaciones.css">
+</head>
+<body data-pagina="recordatorios" data-cu="CU-05 Notificar avisos e impagos">
+  <main class="contenido recordatorios" id="contenido">
+    <h1 class="titulo" data-i18n>Configuración de recordatorios</h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="recordatorios__columnas">
+      <form class="tarjeta recordatorios__config" id="config" novalidate>
+        <h2 class="tarjeta__titulo" data-i18n>Avisos antes del vencimiento</h2>
+        <div class="recordatorios__antes" id="reglas-antes"></div>
+
+        <h2 class="tarjeta__titulo recordatorios__tras" data-i18n>Avisos tras el vencimiento</h2>
+        <div class="rejilla-2 recordatorios__selects">
+          <div class="campo">
+            <label for="frecuencia" data-i18n>Intervalo entre avisos (FR19)</label>
+            <select class="entrada" id="frecuencia" name="frecuencia_dias"></select>
+          </div>
+          <div class="campo">
+            <label for="tono" data-i18n>Tipo</label>
+            <select class="entrada" id="tono" name="tono">
+              <option value="formal-urgente" data-i18n>Formal → Urgente</option>
+              <option value="amistoso" data-i18n>Amistoso</option>
+              <option value="formal" data-i18n>Formal</option>
+              <option value="urgente" data-i18n>Urgente</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="recordatorios__opciones">
+          <label class="casilla"><input type="checkbox" name="envio_automatico"><span data-i18n>Envío automático habilitado</span></label>
+          <label class="casilla"><input type="checkbox" name="incluir_soporte"><span data-i18n>Incluir datos de soporte</span></label>
+          <label class="casilla"><input type="checkbox" name="idioma_cliente"><span data-i18n>Enviar en el idioma del cliente</span></label>
+          <label class="casilla"><input type="checkbox" name="avisar_responsable"><span data-i18n>Avisar al empleado asignado</span></label>
+        </div>
+
+        <p class="recordatorios__nota" data-i18n>Las facturas "En disputa" se omiten hasta su fecha de revisión (ext. 1a).</p>
+        <p class="recordatorios__nota oculto" id="solo-lectura" data-i18n>Solo el Superadministrador puede modificar la configuración de recordatorios.</p>
+
+        <div class="recordatorios__pie">
+          <button type="submit" class="boton recordatorios__guardar" id="guardar" data-i18n>Guardar</button>
+        </div>
+      </form>
+
+      <section class="tarjeta recordatorios__ejecucion" aria-labelledby="titulo-ejecucion">
+        <h2 class="tarjeta__titulo" id="titulo-ejecucion" data-i18n>Ejecución diaria</h2>
+        <p class="recordatorios__dato" id="ejecucion-revision"></p>
+        <p class="recordatorios__dato" id="ejecucion-envios"></p>
+        <span class="insignia insignia--error recordatorios__incidencias oculto" id="ejecucion-incidencias"></span>
+      </section>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-comunicaciones.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/recordatorios.js"></script>
+</body>
+</html>

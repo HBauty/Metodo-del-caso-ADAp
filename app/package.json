@@ -1,0 +1,11 @@
+{
+  "name": "turbineh-demo",
+  "private": true,
+  "scripts": {
+    "build:demo": "node demo/construir.mjs",
+    "test:demo": "node --test demo/demo.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

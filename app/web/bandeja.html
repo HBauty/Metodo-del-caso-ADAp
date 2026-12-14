@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bandeja de entrada · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/bandeja.css">
+</head>
+<body data-pagina="bandeja" data-cu="CU-01 paso 4 · FR22 · CU-08">
+  <main class="contenido bandeja" id="contenido">
+    <header class="bandeja__cabecera">
+      <h1 class="titulo" data-i18n>Bandeja de entrada</h1>
+      <p class="subtitulo" data-i18n>Solo se muestran los módulos y clientes asignados a tu rol</p>
+    </header>
+
+    <ul class="bandeja__resumen oculto" id="resumen" aria-label="Resumen de tareas" data-i18n-aria-label>
+      <li class="bandeja__tarjeta oculto" data-conteo="aprobaciones_pendientes">
+        <h2 data-i18n>Aprobaciones pendientes</h2>
+        <div class="bandeja__indicador">
+          <span class="bandeja__total">—</span>
+          <a class="insignia insignia--aviso" href="/aprobaciones.html" aria-label="Ver aprobaciones pendientes" data-i18n-aria-label data-i18n>Ver</a>
+        </div>
+      </li>
+      <li class="bandeja__tarjeta oculto" data-conteo="facturas_vencidas">
+        <h2 data-i18n>Facturas vencidas</h2>
+        <div class="bandeja__indicador">
+          <span class="bandeja__total">—</span>
+          <a class="insignia insignia--error" href="/facturas.html?estado=VENCIDA" aria-label="Ver facturas vencidas" data-i18n-aria-label data-i18n>Ver</a>
+        </div>
+      </li>
+      <li class="bandeja__tarjeta oculto" data-conteo="pagos_por_conciliar">
+        <h2 data-i18n>Pagos por conciliar</h2>
+        <div class="bandeja__indicador">
+          <span class="bandeja__total">—</span>
+          <a class="insignia insignia--info" href="/cobros.html" aria-label="Ver pagos por conciliar" data-i18n-aria-label data-i18n>Ver</a>
+        </div>
+      </li>
+      <li class="bandeja__tarjeta oculto" data-conteo="incidencias_abiertas">
+        <h2 data-i18n>Incidencias de correo</h2>
+        <div class="bandeja__indicador">
+          <span class="bandeja__total">—</span>
+          <a class="insignia insignia--error" href="/incidencias.html" aria-label="Ver incidencias de correo" data-i18n-aria-label data-i18n>Ver</a>
+        </div>
+      </li>
+      <li class="bandeja__tarjeta oculto" data-conteo="revisiones_pendientes">
+        <h2 data-i18n>Revisiones anuales</h2>
+        <div class="bandeja__indicador">
+          <span class="bandeja__total">—</span>
+          <a class="insignia insignia--neutra" href="#tareas" data-filtro="revision_anual" aria-label="Ver revisiones anuales" data-i18n-aria-label data-i18n>Ver</a>
+        </div>
+      </li>
+    </ul>
+
+    <div class="aviso aviso--aviso bandeja__error oculto" id="aviso-bandeja">
+      <p id="error-bandeja" role="alert"></p>
+      <button class="boton boton--neutro" id="reintentar" type="button" data-i18n>Reintentar</button>
+    </div>
+
+    <section id="tareas">
+      <div class="bandeja__tareas-cabecera">
+        <h2 id="titulo-tareas" tabindex="-1">Tareas recientes</h2>
+        <button class="boton boton--neutro oculto" id="quitar-filtro" type="button" data-i18n>Ver todas las tareas</button>
+      </div>
+      <div class="tabla-contenedor" tabindex="0" role="region" aria-labelledby="titulo-tareas">
+        <table class="tabla bandeja__tabla" id="tabla-tareas" aria-busy="true">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n>Tipo</th>
+              <th scope="col" data-i18n>Cliente</th>
+              <th scope="col" data-i18n>Detalle</th>
+              <th scope="col" data-i18n>Fecha</th>
+              <th scope="col" data-i18n>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="filas-tareas">
+            <tr><td colspan="5" data-i18n>Cargando tareas…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sr-only" id="estado-bandeja" role="status"></p>
+    </section>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-bandeja.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/bandeja.js"></script>
+</body>
+</html>

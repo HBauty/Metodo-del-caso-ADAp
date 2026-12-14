@@ -1,0 +1,87 @@
+/* Paquete A · estilos propios de IniciarSesión, Registrarse (CU-00, CU-01), 04 Usuarios y permisos y 04b Asignar rol y cartera.
+   Medidas tomadas de las fichas del Penpot (docs/pantallas/*.md), tablero de 1440×900. */
+
+/* ---------- Login y registro ---------- */
+.acceso { position: relative; }
+.acceso__form { align-items: flex-start; padding-top: 128px; }
+.acceso--inicio .acceso__form { padding-top: 188px; }            /* IniciarSesión (CU-01): título en y≈190 */
+.acceso__form .campo + .campo { margin-top: 20px; }
+.acceso__form .boton { margin-top: 30px; }
+.acceso__form .error-campo { margin-top: -2px; }
+.acceso__aviso { margin: 32px 0 27px; min-height: 64px; border-left-width: 5px; padding: 12px 18px 12px 15px; }
+.acceso__aviso strong { font-size: 14px; }
+.acceso__aviso span { display: block; font-size: 13px; color: var(--texto); }
+.acceso__form .campo--clave { margin-top: 20px; }
+.acceso--fallo .acceso__form h1 { margin-bottom: 32px; }        /* IniciarSesión (caso fallido): sin subtítulo */
+#aviso-dominio.acceso__aviso { margin: 0 0 27px; }
+.acceso__aviso--medio { margin: 32px 0 7px; }                  /* entre correo y contraseña (ext. 3a) */
+.acceso__enlace { align-self: center; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--primario); line-height: 26px; }
+.acceso__avisos .acceso__aviso, .acceso__avisos #aviso-dominio.acceso__aviso { margin: 34px 0 0; }
+.acceso__avisos .acceso__aviso + .acceso__aviso { margin-top: 16px; }
+.acceso__idioma { position: absolute; top: 20px; right: 24px; border: 1px solid var(--borde); background: var(--blanco); border-radius: var(--radio); font-size: 12px; height: 28px; padding: 0 6px; }
+
+/* Registrarse (CU-00, caso exitoso) */
+.acceso__exito { width: 520px; max-width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 118px; }
+.acceso__check { width: 88px; height: 88px; border-radius: 50%; background: var(--exito-suave); color: var(--exito); font-size: 40px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.acceso__exito h1 { margin: 32px 0 0; font-size: 30px; }
+.acceso__exito p { margin: 18px 0 0; font-size: 15px; line-height: 22px; color: var(--texto-suave); }
+.acceso__exito p.acceso__exito-nota { margin-top: 26px; font-size: 13px; }
+.acceso__exito .boton { margin-top: 37px; width: 280px; }
+
+/* ---------- 04 Usuarios y permisos ---------- */
+.usuarios .cabeza-pagina { margin-bottom: 16px; }
+.usuarios .titulo { margin-top: 0; }
+.usuarios__nuevo { width: 200px; margin-top: 16px; }
+.usuarios .filtros { margin-bottom: 20px; }
+.usuarios__buscar { width: 360px; max-width: 100%; }
+.tabla--usuarios th:nth-child(1) { width: 260px; }
+.tabla--usuarios th:nth-child(2) { width: 300px; }
+.tabla--usuarios th:nth-child(3) { width: 180px; }
+.tabla--usuarios th:nth-child(4) { width: 200px; }
+.tabla--usuarios tbody tr.pendiente { background: var(--primario-suave); }
+.tabla--usuarios .usuarios__empleado { color: inherit; }
+.tabla--usuarios .insignia--aviso { padding-inline: 18px; }
+.tabla--usuarios .insignia--neutra { padding-inline: 14px; }
+.usuarios__nota { width: 520px; max-width: 100%; margin-top: 14px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 4px; padding: 9px 10px; color: #92400E; font-size: 12px; line-height: 18px; }
+.usuarios__nota p { margin: 0; }
+.usuarios__mas { margin-top: 16px; }
+
+/* ---------- 04b Asignar rol y cartera ---------- */
+.asignar__titulo { margin-top: 4px; }
+.asignar__columnas { display: grid; grid-template-columns: minmax(0, 540fr) minmax(0, 572fr); gap: 24px; margin-top: 22px; }
+.asignar__tarjeta { border-radius: 8px; min-height: 600px; padding: 22px 23px 24px; display: flex; flex-direction: column; }
+.asignar .entrada[readonly] { background: var(--blanco); color: var(--texto); }
+.asignar__paso { font-size: 16px; font-weight: 700; color: var(--texto); margin: 0 0 14px; }
+.asignar__tarjeta .campo + .asignar__paso { margin-top: 34px; }
+.asignar__ayuda { margin: 2px 0 0; font-size: 12px; color: var(--texto-suave); }
+.asignar__estado { border: 0; padding: 0; margin: 34px 0 0; }
+.asignar__estado legend { padding: 0; margin-bottom: 12px; }
+.asignar__aviso-baja { margin: 10px 0 0; font-size: 12px; color: var(--error); }
+.asignar input[type="checkbox"] { width: 18px; height: 18px; margin: 0; border-radius: 4px; accent-color: var(--primario); flex: 0 0 18px; }
+.asignar__filtro { height: 38px; background: var(--fondo-suave); font-size: 13px; padding: 0 16px; }
+.asignar__clientes { border: 0; min-inline-size: 0; padding: 2px 3px; margin: 20px -3px 0; display: flex; flex-direction: column; gap: 26px; max-height: 266px; overflow-y: auto; }
+.asignar__clientes .casilla { min-height: 18px; }
+.asignar__contador { margin: 26px 0 0; font-size: 13px; color: var(--texto-suave); }
+.asignar__vacio { color: var(--texto-suave); font-size: 13px; }
+.asignar__recuperar { display: inline-block; margin-top: 8px; }
+.asignar__pie { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; }
+.asignar__nota { margin: 0; font-size: 13px; color: var(--texto-suave); }
+.asignar__pie .acciones { gap: 16px; }
+.asignar__pie .boton--secundario { width: 160px; }
+.asignar__pie .boton[type="submit"] { width: 200px; }
+#error-pagina:not(.oculto) { margin: 16px 0 0; }
+
+@media (max-width: 900px) {
+  .usuarios__nuevo { margin-top: 0; }
+  .asignar__columnas { grid-template-columns: minmax(0, 1fr); }
+  .asignar__tarjeta { min-height: 0; }
+  .asignar__pie { flex-direction: column; align-items: stretch; }
+  .asignar__pie .acciones { justify-content: flex-end; }
+  .acceso--inicio .acceso__form, .acceso__form { padding-top: 32px; }
+  .acceso__exito { padding-top: 16px; }
+  .acceso__idioma { top: 12px; right: 12px; }
+}
+@media (max-width: 480px) {
+  .asignar__tarjeta { padding-inline: 16px; }
+  .asignar__pie .acciones .boton { flex: 1; width: auto; }
+}

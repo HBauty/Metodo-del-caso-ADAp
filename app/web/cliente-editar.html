@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar ficha · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+</head>
+<body data-pagina="cliente-editar" data-seccion="clientes" data-cu="CU-06 pasos 3-4 · ext. 4a">
+  <main class="contenido gestion editar" id="contenido">
+    <p class="migas"><a href="/clientes.html" data-i18n>Clientes</a>  /  <a id="miga-cliente"></a><span id="miga-final"></span></p>
+    <h1 class="titulo" id="titulo"></h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="formulario-lateral">
+      <form class="tarjeta formulario-lateral__tarjeta" id="form" novalidate aria-labelledby="t-form">
+        <h2 id="t-form" data-i18n>Editar datos fiscales</h2>
+        <div class="campo">
+          <label for="razon_social" data-i18n>Razón social</label>
+          <input class="entrada" id="razon_social" name="razon_social" maxlength="200" autocomplete="organization">
+        </div>
+        <div class="rejilla-2">
+          <div class="campo">
+            <label for="nif_identificador_fiscal" data-i18n>NIF</label>
+            <input class="entrada" id="nif_identificador_fiscal" name="nif_identificador_fiscal" maxlength="30" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="idioma_facturacion" data-i18n>Idioma de facturación</label>
+            <select class="entrada" id="idioma_facturacion" name="idioma_facturacion">
+              <option value="es" data-i18n>Español</option>
+              <option value="en" data-i18n>English</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="direccion" data-i18n>Dirección fiscal</label>
+          <input class="entrada" id="direccion" name="direccion" autocomplete="street-address">
+        </div>
+
+        <fieldset class="editar__contactos" id="contactos-existentes">
+          <legend class="etiqueta" data-i18n>Contacto de facturación</legend>
+          <div class="editar__lista" id="lista-contactos"></div>
+        </fieldset>
+
+        <fieldset class="editar__contactos oculto" id="contacto-nuevo">
+          <legend class="etiqueta" data-i18n>Contacto de facturación</legend>
+          <div class="rejilla-2">
+            <div class="campo"><label for="c-nombre" data-i18n>Nombre</label><input class="entrada" id="c-nombre" name="nombre" maxlength="150" autocomplete="name"></div>
+            <div class="campo"><label for="c-email" data-i18n>Correo electrónico</label><input class="entrada" id="c-email" name="email" type="email" maxlength="255" autocomplete="email"></div>
+          </div>
+          <div class="rejilla-2">
+            <div class="campo"><label for="c-telefono" data-i18n>Teléfono</label><input class="entrada" id="c-telefono" name="telefono" maxlength="30" autocomplete="tel"></div>
+          </div>
+        </fieldset>
+
+        <details class="editar__mas" id="mas-datos">
+          <summary data-i18n>Más datos de la ficha</summary>
+          <div class="rejilla-2">
+            <div class="campo"><label for="nombre_empresa" data-i18n>Nombre de empresa</label><input class="entrada" id="nombre_empresa" name="nombre_empresa" maxlength="200"></div>
+            <div class="campo"><label for="nombre_comercial" data-i18n>Nombre comercial</label><input class="entrada" id="nombre_comercial" name="nombre_comercial" maxlength="200"></div>
+          </div>
+          <div class="rejilla-2">
+            <div class="campo"><label for="pais" data-i18n>País</label><input class="entrada" id="pais" name="pais" maxlength="100" autocomplete="country-name"></div>
+            <div class="campo"><label for="moneda" data-i18n>Moneda</label><input class="entrada" id="moneda" name="moneda" maxlength="3" autocomplete="off"></div>
+          </div>
+          <div class="rejilla-2">
+            <div class="campo"><label for="sector" data-i18n>Sector</label><input class="entrada" id="sector" name="sector" maxlength="100"></div>
+            <div class="campo"><label for="fecha_contratacion" data-i18n>Fecha de contratación</label><input class="entrada" id="fecha_contratacion" name="fecha_contratacion" type="date"></div>
+          </div>
+          <div class="campo">
+            <label for="etiquetas" data-i18n>Etiquetas (separadas por comas)</label>
+            <input class="entrada" id="etiquetas" name="etiquetas" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="condiciones_pago_particulares" data-i18n>Condiciones de pago particulares</label>
+            <input class="entrada" id="condiciones_pago_particulares" name="condiciones_pago_particulares">
+          </div>
+        </details>
+
+        <div class="formulario-lateral__pie">
+          <a class="boton boton--secundario" id="cancelar" href="/clientes.html" data-i18n>Cancelar</a>
+          <button class="boton" type="submit" id="guardar" data-i18n>Guardar cambios</button>
+        </div>
+      </form>
+
+      <aside class="formulario-lateral__panel" aria-live="polite">
+        <div class="aviso aviso--aviso aviso--lateral oculto" id="conflicto" role="alert">
+          <strong data-i18n>Ext. 4a · Conflicto de concurrencia</strong>
+          <span data-i18n>Otro usuario guardó cambios.</span>
+          <span data-i18n>No se sobrescriben sus datos.</span>
+        </div>
+        <button type="button" class="boton boton--secundario editar__recargar oculto" id="recargar" data-i18n>Recargar datos</button>
+        <div class="aviso aviso--aviso aviso--lateral oculto" id="duplicado" role="alert">
+          <strong data-i18n>Ya existe una ficha con ese NIF</strong>
+          <span id="duplicado-texto"></span>
+          <div class="acciones editar__nif">
+            <a class="boton boton--secundario" id="abrir-duplicado" data-i18n>Abrir ficha</a>
+            <button type="button" class="boton oculto" id="reactivar-duplicado" data-i18n>Reactivar ficha</button>
+          </div>
+        </div>
+        <div class="aviso aviso--exito aviso--lateral oculto" id="guardado" role="status">
+          <strong data-i18n>Cambios guardados</strong>
+          <span data-i18n>Registrado en log de auditoría (paso 4).</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/cliente-editar.js"></script>
+</body>
+</html>

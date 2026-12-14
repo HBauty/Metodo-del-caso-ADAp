@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/acceso.css">
+</head>
+<body data-publica="1" data-pagina="registro" data-cu="CU-00 Registrarse">
+  <div class="acceso" id="acceso">
+    <aside class="acceso__marca">
+      <strong>TurbineH</strong>
+      <span data-i18n>Sistema de facturación interno</span>
+      <small data-i18n>Uso exclusivo para empleados de Turbine</small>
+    </aside>
+    <main class="acceso__form">
+      <select class="acceso__idioma" id="idioma" aria-label="Idioma" data-i18n-aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option></select>
+
+      <!-- Registrarse (CU-00) · pasos 1-3 -->
+      <form id="form-registro" novalidate>
+        <h1 data-i18n>Crear cuenta</h1>
+        <p class="subtitulo" data-i18n>Solo correos corporativos @turbine sin registro previo</p>
+
+        <div class="campo">
+          <label for="nombre" data-i18n>Nombre completo</label>
+          <input class="entrada" id="nombre" name="nombre" type="text" autocomplete="name" required>
+        </div>
+        <div class="campo">
+          <label for="email" data-i18n>Correo corporativo</label>
+          <input class="entrada" id="email" name="email" type="email" autocomplete="username" required placeholder="nombre@turbine.es" data-i18n-placeholder>
+        </div>
+        <div class="campo">
+          <label for="clave" data-i18n>Contraseña</label>
+          <input class="entrada" id="clave" name="clave" type="password" autocomplete="new-password" required minlength="8" aria-describedby="error-clave">
+          <span class="error-campo oculto" id="error-clave"></span>
+        </div>
+        <div class="campo">
+          <label for="repetir_clave" data-i18n>Repetir contraseña</label>
+          <input class="entrada" id="repetir_clave" name="repetir_clave" type="password" autocomplete="new-password" required aria-describedby="error-repetir">
+          <span class="error-campo oculto" id="error-repetir" data-i18n>Las contraseñas no coinciden.</span>
+        </div>
+
+        <button class="boton boton--bloque" type="submit" id="solicitar" data-i18n>Solicitar alta</button>
+        <a class="acceso__enlace" href="/login.html" data-i18n>¿Ya tienes cuenta? Inicia sesión</a>
+
+        <div class="acceso__avisos">
+          <!-- CU-00 ext. 3a -->
+          <div class="aviso aviso--error acceso__aviso oculto" id="aviso-dominio" role="alert">
+            <strong data-i18n>Ext. 3a · Correo no corporativo</strong>
+            <span data-i18n>Se deniega: solo se admiten cuentas oficiales de Turbine.</span>
+          </div>
+          <!-- CU-00 ext. 3b -->
+          <div class="aviso aviso--aviso acceso__aviso oculto" id="aviso-registrado" role="alert">
+            <strong data-i18n>Ext. 3b · Correo ya registrado</strong>
+            <span data-i18n>Te redirigimos a Iniciar sesión (CU-01).</span>
+          </div>
+          <div class="aviso aviso--error acceso__aviso oculto" id="aviso-error" role="alert"></div>
+        </div>
+      </form>
+
+      <!-- Registrarse (CU-00, caso exitoso) · pasos 4-5 -->
+      <section class="acceso__exito oculto" id="exito" aria-labelledby="exito-titulo" tabindex="-1">
+        <div class="acceso__check" aria-hidden="true">✓</div>
+        <h1 id="exito-titulo" data-i18n>Solicitud registrada</h1>
+        <p><span data-i18n>Tu cuenta está pendiente de que un administrador</span><br><span data-i18n>te asigne rol y cartera de clientes.</span></p>
+        <p class="acceso__exito-nota" data-i18n>Se ha notificado a la administración y registrado en auditoría.</p>
+        <a class="boton boton--secundario" href="/login.html" data-i18n>Volver a inicio de sesión</a>
+      </section>
+    </main>
+  </div>
+  <div class="anotacion-cu" id="anotacion">CU-00 Registrarse</div>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-acceso.js"></script>
+  <script src="/js/paginas/registro.js"></script>
+</body>
+</html>

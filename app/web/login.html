@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/acceso.css">
+</head>
+<body data-publica="1" data-pagina="login" data-cu="CU-01">
+  <div class="acceso acceso--inicio" id="acceso">
+    <aside class="acceso__marca">
+      <strong>TurbineH</strong>
+      <span data-i18n>Sistema de facturación interno</span>
+      <small data-i18n>Uso exclusivo para empleados de Turbine</small>
+    </aside>
+    <main class="acceso__form">
+      <select class="acceso__idioma" id="idioma" aria-label="Idioma" data-i18n-aria-label="Idioma"><option value="es">ES</option><option value="en">EN</option></select>
+      <form id="form-login" novalidate>
+        <h1 data-i18n>Iniciar sesión</h1>
+        <p class="subtitulo" id="subtitulo" data-i18n>Accede con tu correo corporativo @turbine</p>
+
+        <!-- CU-01 ext. 2a -->
+        <div class="aviso aviso--error acceso__aviso oculto" id="aviso-dominio" role="alert">
+          <strong data-i18n>Acceso solo para cuentas corporativas</strong>
+          <span data-i18n>El correo debe pertenecer al dominio @turbine (ext. 2a).</span>
+        </div>
+
+        <div class="campo">
+          <label for="email" data-i18n>Correo corporativo</label>
+          <input class="entrada" id="email" name="email" type="email" autocomplete="username" required placeholder="nombre@turbine.es" data-i18n-placeholder aria-describedby="error-email">
+          <span class="error-campo oculto" id="error-email" data-i18n>Dominio no permitido</span>
+        </div>
+
+        <!-- CU-01 ext. 3a -->
+        <div class="aviso aviso--aviso acceso__aviso acceso__aviso--medio oculto" id="aviso-credenciales" role="alert">
+          <strong data-i18n>Credenciales incorrectas o cuenta inactiva</strong>
+          <span data-i18n>Intento registrado en el log de auditoría. Vuelve a intentarlo (ext. 3a).</span>
+        </div>
+        <!-- Diagrama de secuencia CU-01: ErrorUsuarioNoExiste → InformarUsuarioNoRegistrado (DECISIONES A4) -->
+        <div class="aviso aviso--aviso acceso__aviso acceso__aviso--medio oculto" id="aviso-no-existe" role="alert">
+          <strong data-i18n>Usuario no registrado</strong>
+          <span data-i18n>No hay ninguna cuenta con este correo. Regístrate para solicitar el alta.</span>
+        </div>
+        <!-- Otros errores (datos incompletos, red) -->
+        <div class="aviso aviso--error acceso__aviso acceso__aviso--medio oculto" id="aviso-error" role="alert"></div>
+
+        <div class="campo campo--clave">
+          <label for="clave" data-i18n>Contraseña</label>
+          <input class="entrada" id="clave" name="clave" type="password" autocomplete="current-password" required>
+        </div>
+
+        <button class="boton boton--bloque" type="submit" id="entrar" data-i18n>Entrar</button>
+        <a class="acceso__enlace" href="/registro.html" id="enlace-registro" data-i18n>¿No tienes cuenta? Regístrate</a>
+      </form>
+    </main>
+  </div>
+  <div class="anotacion-cu" id="anotacion">CU-01</div>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-acceso.js"></script>
+  <script src="/js/paginas/login.js"></script>
+</body>
+</html>

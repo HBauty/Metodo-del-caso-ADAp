@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detalle de factura · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+  <link rel="stylesheet" href="/css/paginas/notas.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-16 · CU-05">
+  <main class="contenido factura" id="contenido">
+    <p class="migas" id="migas"></p>
+    <div class="cabeza-pagina factura__cabeza">
+      <div class="factura__titulo">
+        <h1 class="titulo" id="titulo"></h1>
+        <span id="estado"></span>
+      </div>
+      <div class="acciones factura__acciones">
+        <button type="button" class="boton oculto" id="descargar" data-i18n>Descargar PDF</button>
+        <a class="boton boton--secundario oculto" id="rectificar" data-i18n>Rectificar</a>
+        <a class="boton boton--secundario oculto" id="comprobante" data-i18n>Comprobante</a>
+        <a class="boton boton--secundario oculto" id="editar" data-i18n>Modificar borrador</a>
+        <a class="boton oculto" id="vista-previa" data-i18n>Vista previa</a>
+      </div>
+    </div>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="factura__rejilla oculto" id="rejilla">
+      <section class="panel-pdf" id="pdf" aria-label="Vista previa PDF" data-i18n-aria-label></section>
+
+      <div class="factura__lateral">
+        <section class="tarjeta factura__datos" aria-labelledby="t-datos">
+          <h2 class="tarjeta__titulo" id="t-datos" data-i18n>Datos</h2>
+          <dl class="datos factura__dl">
+            <dt data-i18n>Cliente</dt><dd id="d-cliente"></dd>
+            <dt data-i18n>Emisión / vencimiento</dt><dd id="d-fechas"></dd>
+            <dt data-i18n>Idioma</dt><dd id="d-idioma"></dd>
+            <dt data-i18n>Envío</dt><dd id="d-envio"></dd>
+          </dl>
+        </section>
+
+        <section class="tarjeta recordatorios" id="recordatorios" aria-labelledby="t-rec">
+          <div class="recordatorios__cabeza">
+            <h2 class="tarjeta__titulo" id="t-rec" data-i18n>Recordatorios de cobro</h2>
+            <span id="estado-rec"></span>
+            <div class="recordatorios__botones">
+              <button type="button" class="boton boton--secundario oculto" id="suspender" data-i18n>Suspender</button>
+              <button type="button" class="boton oculto" id="reanudar" data-i18n>Reanudar</button>
+            </div>
+          </div>
+          <ul class="recordatorios__lista" id="avisos"></ul>
+          <div class="recordatorios__pausa oculto" id="pausa">
+            <div class="aviso aviso--aviso">
+              <strong id="pausa-titulo"></strong>
+              <span id="pausa-texto"></span>
+            </div>
+            <div class="aviso aviso--info">
+              <strong data-i18n>Ext. 1c · Al reanudar</strong>
+              <span data-i18n>Se comprueba que sigue impagada; no se envían los omitidos.</span>
+            </div>
+            <p class="recordatorios__nota" data-i18n>Próximo aviso tras reanudar: según intervalo configurado (FR19)</p>
+          </div>
+          <div class="recordatorios__notas" id="notas">
+            <p id="intervalo"></p>
+            <p><span data-i18n>Si la factura está "En disputa" no se envían avisos (ext. 1a).</span>
+              <button type="button" class="enlace-boton oculto" id="disputa" data-i18n>Poner en disputa</button></p>
+          </div>
+        </section>
+      </div>
+      <section class="tarjeta notas notas--factura oculto" id="notas-aclaratorias" data-notas-de="facturas" aria-labelledby="titulo-notas"></section>
+    </div>
+
+    <dialog class="dialogo" id="dlg-suspender" aria-labelledby="dlg-suspender-t">
+      <form method="dialog" id="form-suspender">
+        <h2 id="dlg-suspender-t" data-i18n>Suspender recordatorios</h2>
+        <div class="campo">
+          <label for="motivo-suspender" data-i18n>Motivo</label>
+          <textarea class="entrada" id="motivo-suspender" name="motivo" required></textarea>
+        </div>
+        <div class="error-campo oculto" role="alert" id="error-suspender"></div>
+        <div class="acciones dialogo__acciones">
+          <button type="button" class="boton boton--neutro" value="cancelar" data-i18n>Cancelar</button>
+          <button type="submit" class="boton" data-i18n>Suspender</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialogo" id="dlg-disputa" aria-labelledby="dlg-disputa-t">
+      <form method="dialog" id="form-disputa">
+        <h2 id="dlg-disputa-t" data-i18n>Poner en disputa</h2>
+        <div class="campo">
+          <label for="motivo-disputa" data-i18n>Motivo interno</label>
+          <textarea class="entrada" id="motivo-disputa" name="motivo" required></textarea>
+        </div>
+        <div class="campo">
+          <label for="hasta-disputa" data-i18n>Fecha límite de revisión</label>
+          <input class="entrada" id="hasta-disputa" name="hasta" type="date" required>
+        </div>
+        <div class="error-campo oculto" role="alert" id="error-disputa"></div>
+        <div class="acciones dialogo__acciones">
+          <button type="button" class="boton boton--neutro" value="cancelar" data-i18n>Cancelar</button>
+          <button type="submit" class="boton" data-i18n>Poner en disputa</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/i18n/en-notas.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/notas.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/factura.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facturas · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/facturacion.css">
+</head>
+<body data-pagina="facturas" data-cu="CU-16 Consultar factura · CU-08">
+  <main class="contenido facturas" id="contenido">
+    <div class="cabeza-pagina">
+      <h1 class="titulo" data-i18n>Facturas</h1>
+      <a class="boton facturas__nueva oculto" id="nueva" href="/factura-nueva.html" data-i18n>+ Factura manual</a>
+    </div>
+
+    <form class="filtros facturas__filtros" role="search" id="buscar">
+      <div class="campo facturas__q">
+        <label for="q" data-i18n>Nº factura o cliente</label>
+        <input class="entrada" id="q" name="q" type="search" placeholder="Buscar…" data-i18n-placeholder>
+      </div>
+      <div class="campo facturas__sel">
+        <label for="estado" data-i18n>Estado</label>
+        <select class="entrada" id="estado" name="estado">
+          <option value="" data-i18n>Todos</option>
+          <option value="BORRADOR" data-i18n>Borrador</option>
+          <option value="PENDIENTE" data-i18n>Pendiente de cobro</option>
+          <option value="PARCIAL" data-i18n>Parcial</option>
+          <option value="VENCIDA" data-i18n>Vencida</option>
+          <option value="PAGADA" data-i18n>Pagada</option>
+          <option value="INCOBRABLE" data-i18n>Incobrable</option>
+          <option value="ANULADA" data-i18n>Anulada</option>
+        </select>
+      </div>
+      <div class="campo facturas__sel">
+        <label for="tipo" data-i18n>Tipo</label>
+        <select class="entrada" id="tipo" name="tipo">
+          <option value="" data-i18n>Todas</option>
+          <option value="RECURRENTE" data-i18n>Recurrente</option>
+          <option value="PUNTUAL" data-i18n>Manual</option>
+          <option value="RECTIFICATIVA" data-i18n>Rectificativa</option>
+        </select>
+      </div>
+      <div class="campo facturas__sel">
+        <label for="periodo" data-i18n>Periodo</label>
+        <select class="entrada" id="periodo" name="periodo"><option value="" data-i18n>Todos</option></select>
+      </div>
+      <button class="boton facturas__buscar" type="submit" data-i18n>Buscar</button>
+    </form>
+
+    <p id="estado-facturas" class="sr-only" role="status"></p>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+
+    <div class="tabla-contenedor" id="listado" tabindex="0" role="region" aria-label="Facturas" data-i18n-aria-label>
+      <table class="tabla tabla--facturas">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n>Nº</th>
+            <th scope="col" data-i18n>Cliente</th>
+            <th scope="col" data-i18n>Tipo</th>
+            <th scope="col" data-i18n>Emisión</th>
+            <th scope="col" data-i18n>Importe</th>
+            <th scope="col" data-i18n>Envío</th>
+            <th scope="col" data-i18n>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <button type="button" class="boton boton--neutro facturas__mas oculto" id="mas" data-i18n>Cargar más</button>
+
+    <!-- 10b · CU-16 2a / 3a -->
+    <div class="vacio facturas__vacio oculto" id="vacio">
+      <h2 data-i18n>No hay resultados</h2>
+      <p data-i18n>Revisa el número o los filtros aplicados (ext. 2a).</p>
+    </div>
+    <div class="aviso aviso--error facturas__sin-permiso oculto" id="sin-permiso" role="alert">
+      <strong data-i18n>Ext. 3a · Sin permiso de acceso</strong>
+      <span data-i18n>La factura pertenece a un cliente fuera de tu cartera.</span>
+    </div>
+
+    <p class="nota-tabla" id="nota" data-i18n>Las facturas recurrentes las emite el sistema el día 1 (CU-08); aquí se consulta su resultado de envío.</p>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-facturacion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/facturas-comun.js"></script>
+  <script src="/js/paginas/facturas.js"></script>
+</body>
+</html>

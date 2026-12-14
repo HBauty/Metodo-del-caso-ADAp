@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios y permisos · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/acceso.css">
+</head>
+<body data-pagina="usuarios" data-cu="CU-02 Asignar roles y permisos">
+  <main class="contenido usuarios" id="contenido">
+    <div class="cabeza-pagina">
+      <h1 class="titulo" data-i18n>Usuarios y permisos</h1>
+      <a class="boton usuarios__nuevo" href="/usuario-asignar.html" data-i18n>+ Registrar empleado</a>
+    </div>
+
+    <form class="filtros" role="search" id="buscar">
+      <div class="campo">
+        <label for="q" class="sr-only" data-i18n>Buscar por nombre o correo</label>
+        <input class="entrada usuarios__buscar" id="q" name="q" type="search" placeholder="Buscar por nombre o correo" data-i18n-placeholder>
+      </div>
+    </form>
+
+    <div id="error-pagina" class="oculto" role="alert"></div>
+    <p id="estado-usuarios" class="sr-only" role="status"></p>
+
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Usuarios y permisos" data-i18n-aria-label>
+      <table class="tabla tabla--usuarios">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n>Empleado</th>
+            <th scope="col" data-i18n>Correo</th>
+            <th scope="col" data-i18n>Rol</th>
+            <th scope="col" data-i18n>Clientes asignados</th>
+            <th scope="col" data-i18n>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <button type="button" class="boton boton--neutro usuarios__mas oculto" id="mas" data-i18n>Cargar más</button>
+
+    <div class="usuarios__nota">
+      <p data-i18n>Las altas de CU-00 aparecen como "Pendiente de rol".</p>
+      <p data-i18n>Clic en la fila para asignar rol y cartera.</p>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-acceso.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/usuarios.js"></script>
+</body>
+</html>

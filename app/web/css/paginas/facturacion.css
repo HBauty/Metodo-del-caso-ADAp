@@ -1,0 +1,178 @@
+/* Paquete C1 · pantallas 10, 10b, 11, 11b, 12, 12b, 12c, 13 y 14 (facturas).
+   Medidas de las fichas del Penpot (docs/pantallas/1x-*.md), tablero de 1440×900, contenido desde x=272. */
+
+/* ---------- Comunes ---------- */
+.migas { margin: 0; }
+.migas a { color: inherit; }
+.factura__titulo { display: flex; align-items: center; gap: 56px; }
+.factura__titulo .titulo { margin: 0; }
+.panel-pdf { background: var(--fondo-suave); border: 1px solid var(--borde); border-radius: 8px; padding: 30px 40px; min-height: 640px; }
+
+/* Hoja de vista previa del PDF (11 y 12b) */
+.hoja { display: flex; flex-direction: column; min-height: 580px; background: var(--blanco); border: 1px solid var(--borde); border-radius: 2px; padding: 26px 24px 26px; color: var(--texto); }
+a.hoja:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--primario-suave); }
+.hoja__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.hoja__cab strong { font-size: 18px; font-weight: 700; }
+.hoja__cab span { font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+.hoja__barras { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.hoja__barras i { display: block; height: 8px; border-radius: 2px; background: var(--fondo-suave); width: 200px; }
+.hoja__barras i:nth-child(2) { width: 160px; }
+.hoja__barras i:nth-child(3) { width: 120px; }
+.hoja--simple .hoja__barras { visibility: hidden; }
+.hoja__caja { border: 1px solid var(--borde); border-radius: 2px; padding: 0 12px 10px; margin-top: 36px; }
+.hoja__tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
+.hoja__tabla th { font-size: 11px; font-weight: 600; color: var(--texto-suave); text-align: left; height: 30px; border-bottom: 1px solid var(--borde); }
+.hoja__tabla td { height: 24px; }
+.hoja__tabla tbody tr:first-child td { padding-top: 10px; }
+.hoja--simple .hoja__tabla tbody tr:first-child td { padding-top: 38px; }
+.hoja__tabla th:last-child, .hoja__tabla td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+.hoja__total { text-align: right; font-size: 13px; font-weight: 700; margin: 8px 0 0; }
+.hoja__pie { margin: auto 0 0; text-align: center; font-size: 12px; color: var(--texto-suave); }
+
+/* ---------- 10 Facturas / 10b sin resultados ---------- */
+.facturas .cabeza-pagina { margin-bottom: 10px; }
+.facturas .titulo { margin-top: 0; }
+.facturas__nueva { width: 180px; margin-top: 15px; }
+.facturas__filtros { margin-bottom: 30px; }
+.facturas__q { width: 300px; }
+.facturas__sel { width: 200px; }
+.facturas__buscar { width: 110px; }
+.tabla--facturas th:nth-child(1) { width: 170px; }
+.tabla--facturas th:nth-child(2) { width: 250px; }
+.tabla--facturas th:nth-child(3) { width: 150px; }
+.tabla--facturas th:nth-child(4), .tabla--facturas th:nth-child(5) { width: 130px; }
+.tabla--facturas th:nth-child(6) { width: 150px; }
+.tabla--facturas td:first-child a { color: var(--texto); }
+.facturas__mas { margin-top: 16px; }
+.facturas__vacio { min-height: 260px; padding: 92px 20px; border-radius: 8px; }
+.facturas__sin-permiso { width: 560px; max-width: 100%; margin-top: 40px; min-height: 64px; border-left-width: 5px; }
+.facturas__sin-permiso span, .aviso > span { display: block; }
+
+/* ---------- 11 Detalle de factura / 11b Recordatorios suspendidos ---------- */
+.factura__cabeza { margin: 0 0 16px; align-items: center; }
+.factura__acciones .boton:nth-child(1) { width: 160px; }
+.factura__acciones .boton:nth-child(2) { width: 150px; }
+.factura__acciones .boton:nth-child(3) { width: 170px; }
+.factura__acciones { gap: 10px; }
+.factura__rejilla { display: grid; grid-template-columns: 560px minmax(0, 1fr); gap: 24px; align-items: start; }
+.factura__lateral { display: flex; flex-direction: column; gap: 16px; }
+.factura__rejilla--pausa .recordatorios { order: -1; }
+.factura__datos { min-height: 230px; }
+.factura__dl { grid-template-columns: 220px 1fr; gap: 22px 0; }
+.factura__dl dt { font-size: 12px; font-weight: 600; }
+.factura__dl dd { font-size: 13px; }
+.recordatorios { min-height: 394px; display: flex; flex-direction: column; }
+.recordatorios__cabeza { display: flex; align-items: center; gap: 40px; margin-bottom: 8px; }
+.recordatorios__cabeza .tarjeta__titulo { margin: 0; white-space: nowrap; }
+.recordatorios__botones { margin-left: auto; display: flex; gap: 8px; }
+.recordatorios__botones .boton { height: 34px; min-width: 150px; }
+.recordatorios__lista { list-style: none; margin: 0; padding: 0; }
+.recordatorios__lista li { display: grid; grid-template-columns: 70px 1fr 114px; align-items: center; height: 48px; border-top: 1px solid var(--borde); }
+.recordatorios__fecha { font-size: 13px; color: var(--texto-suave); }
+.recordatorios__texto { font-size: 14px; }
+.recordatorios__notas { margin-top: auto; padding-top: 40px; }
+.recordatorios__notas p { margin: 0 0 10px; font-size: 12px; color: var(--texto-suave); }
+.recordatorios__pausa { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
+.recordatorios__pausa .aviso { min-height: 64px; border-left-width: 5px; }
+.recordatorios__pausa .aviso span { color: var(--texto); }
+.recordatorios__nota { margin: 22px 0 0; font-size: 13px; color: var(--texto-suave); }
+.dialogo .campo + .campo { margin-top: 16px; }
+.dialogo__acciones { justify-content: flex-end; margin-top: 20px; }
+
+/* ---------- 12 Nueva factura / 14 Modificar borrador ---------- */
+.factura-form__titulo { margin: 0 0 20px; }
+.factura-form__rejilla { display: grid; grid-template-columns: 760px 352px; gap: 24px; align-items: start; }
+.factura-form__tarjeta { display: flex; flex-direction: column; gap: 26px; min-height: 620px; padding: 20px 24px 24px; }
+#rejilla .factura-form__tarjeta { min-height: 520px; }
+.factura-form__campos { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+#campos-puntual { display: flex; flex-direction: column; gap: 26px; }
+#campos-puntual.oculto { display: none; }
+.factura-form__tipo { border: 0; padding: 0; margin: 0; }
+.factura-form__tipo legend { padding: 0; margin-bottom: 8px; }
+.factura-form__opciones { display: flex; gap: 48px; flex-wrap: wrap; }
+.factura-form__opciones input[type="radio"] { appearance: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--borde); border-radius: 4px; background: var(--blanco); cursor: pointer; }
+.factura-form__opciones input[type="radio"]:checked {
+  background: var(--primario) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / 14px no-repeat;
+  border-color: var(--primario);
+}
+.factura-form__importes { grid-template-columns: 220px 220px 224px; gap: 24px; }
+.factura-form__importes .error-campo { min-height: 14px; margin-top: -2px; }
+.factura-form__total { display: flex; flex-direction: column; gap: 6px; background: var(--fondo-suave); border: 1px solid var(--borde); border-radius: 8px; padding: 16px 20px; min-height: 70px; }
+.factura-form__total span { font-size: 13px; font-weight: 600; color: var(--texto-suave); }
+.factura-form__total strong { font-size: 18px; font-weight: 700; }
+.factura-form__botones { justify-content: flex-end; margin-top: auto; }
+.factura-form__botones .boton:first-child { width: 172px; }
+.factura-form__botones .boton:last-child { width: 224px; }
+.factura-form__alerta { min-height: 110px; border-left-width: 5px; padding: 14px 20px; }
+.factura-form__alerta-pie { margin-top: 16px; }
+.factura-form__ir { width: 200px; height: 34px; margin-top: 12px; }
+
+/* ---------- 12b Vista previa y emisión ---------- */
+.vista-previa__titulo { margin: 0 0 20px; }
+.vista-previa__rejilla { display: grid; grid-template-columns: 640px minmax(0, 472px); gap: 24px; align-items: start; }
+.validaciones { min-height: 640px; }
+.validaciones__lista { list-style: none; margin: 0 0 32px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.validaciones__lista li { display: flex; align-items: center; gap: 19px; font-size: 14px; }
+.validaciones__icono { width: 21px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.validaciones__icono--exito { background: var(--exito-suave); color: var(--exito); }
+.validaciones__icono--aviso { background: var(--aviso-suave); color: var(--aviso); }
+.validaciones__icono--error { background: var(--error-suave); color: var(--error); }
+.validaciones .aviso { min-height: 64px; border-left-width: 5px; margin-bottom: 26px; }
+.validaciones .aviso span { color: var(--texto); }
+.validaciones .boton + .boton { margin-top: 14px; }
+#emitir:disabled { background: var(--fondo-suave); border-color: var(--borde); color: var(--texto); opacity: 1; }
+.validaciones__nota { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--texto-suave); }
+.validaciones__editar { display: block; margin: 12px auto 0; text-align: center; }
+.validaciones #fiscales { margin: 32px 0 0; }
+#fiscales ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* ---------- 12c Factura emitida ---------- */
+.emitida .titulo { margin-top: 0; }
+.emitida__centro { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 100px; max-width: 1136px; }
+.emitida__check { width: 96px; height: 96px; border-radius: 50%; background: var(--exito-suave); color: var(--exito); font-size: 44px; display: flex; align-items: center; justify-content: center; }
+.emitida__centro h2 { margin: 38px 0 14px; font-size: 26px; font-weight: 700; }
+.emitida__centro p { margin: 0; font-size: 15px; line-height: 26px; color: var(--texto-suave); }
+.emitida__fallo { margin-top: 20px; text-align: left; border-left-width: 5px; }
+.emitida__acciones { margin-top: 37px; gap: 20px; justify-content: center; }
+.emitida__acciones .boton { width: 190px; }
+
+/* ---------- 13 Factura rectificativa ---------- */
+.rectificativa .titulo { margin: 0 0 20px; }
+.rectificativa__info { min-height: 64px; border-left-width: 5px; margin-bottom: 20px; }
+.rectificativa__info strong { color: var(--primario); }
+.rectificativa__rejilla { display: grid; grid-template-columns: 540px minmax(0, 1fr); gap: 24px; }
+.rectificativa__original, .rectificativa__nueva { min-height: 420px; }
+.rectificativa__original { background: var(--fondo-suave); }
+.rectificativa__original .tarjeta__titulo, .rectificativa__nueva .tarjeta__titulo { margin-bottom: 20px; }
+.rectificativa__nueva { display: flex; flex-direction: column; gap: 20px; }
+.rectificativa__nueva .tarjeta__titulo { margin-bottom: 0; }
+.rectificativa__nueva .rejilla-2 { gap: 24px; }
+.rectificativa__dl { margin: 0; }
+.rectificativa__dl dt { font-size: 12px; font-weight: 600; color: var(--texto-suave); }
+.rectificativa__dl dd { margin: 4px 0 10px; font-size: 15px; }
+.rectificativa__diferencia { display: flex; align-items: center; }
+.rectificativa__botones { justify-content: flex-end; margin-top: 36px; }
+.rectificativa__botones .boton:first-child { width: 160px; }
+.rectificativa__botones .boton:last-child { width: 224px; }
+
+/* ---------- Tableta y móvil (NFR5) ---------- */
+@media (max-width: 1100px) {
+  .factura__rejilla, .factura-form__rejilla, .vista-previa__rejilla, .rectificativa__rejilla { grid-template-columns: minmax(0, 1fr); }
+  .factura-form__importes { grid-template-columns: 1fr 1fr 1fr; }
+  .panel-pdf, .validaciones, .factura-form__tarjeta, .rectificativa__original, .rectificativa__nueva { min-height: 0; }
+}
+@media (max-width: 900px) {
+  .facturas__q, .facturas__sel, .facturas__buscar { width: 100%; }
+  .factura__cabeza { align-items: stretch; }
+  .factura__acciones .boton { width: auto !important; flex: 1 1 140px; }
+  .factura__titulo { gap: 16px; flex-wrap: wrap; }
+  .panel-pdf { padding: 16px; }
+  .hoja { min-height: 0; }
+  .recordatorios__cabeza { flex-wrap: wrap; gap: 12px; }
+  .recordatorios__botones { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .factura__dl { grid-template-columns: 1fr; gap: 4px 0; }
+  .factura__dl dd { margin-bottom: 10px; }
+  .factura-form__importes { grid-template-columns: 1fr; }
+  .factura-form__botones .boton, .rectificativa__botones .boton, .emitida__acciones .boton { width: 100% !important; }
+  .emitida__centro { padding-top: 40px; }
+}

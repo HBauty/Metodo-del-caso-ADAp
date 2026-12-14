@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisión anual de tarifa · TurbineH</title>
+  <link rel="stylesheet" href="/css/turbineh.css">
+  <link rel="stylesheet" href="/css/paginas/gestion.css">
+</head>
+<body data-pagina="revision-anual" data-seccion="clientes" data-cu="CU-13 Actualizar tarifa anual">
+  <main class="contenido gestion revision" id="contenido">
+    <p class="migas"><a href="/clientes.html" data-i18n>Clientes</a>  /  <a id="miga-cliente"></a>  /  <span data-i18n>Revisión anual</span></p>
+    <h1 class="titulo" id="titulo"></h1>
+    <div id="error-pagina" class="oculto" role="alert"></div>
+    <p class="oculto" id="carga" role="status" data-i18n>Consultando los cobros del último año…</p>
+
+    <div id="cuerpo" class="oculto">
+      <div class="aviso aviso--info revision__aviso" id="aviso-anio">
+        <strong id="aviso-titulo"></strong>
+        <span data-i18n>El sistema propone una tarifa según los cobros del último año y el plan.</span>
+      </div>
+
+      <div class="revision__columnas">
+        <section class="tarjeta revision__tarjeta" aria-labelledby="t-cobros">
+          <h2 class="tarjeta__titulo" id="t-cobros" data-i18n>Cobros del último año</h2>
+          <div class="grafico" id="grafico" role="img"></div>
+          <table class="sr-only" id="tabla-cobros"><caption data-i18n>Cobros del último año</caption><tbody></tbody></table>
+          <p class="revision__total" id="total"></p>
+        </section>
+
+        <section class="tarjeta revision__tarjeta" aria-labelledby="t-propuesta">
+          <h2 class="tarjeta__titulo" id="t-propuesta" data-i18n>Propuesta</h2>
+          <div class="revision__dato">
+            <span class="etiqueta" data-i18n>Tarifa actual</span>
+            <span class="revision__actual" id="actual"></span>
+          </div>
+          <div class="revision__dato">
+            <span class="etiqueta" data-i18n>Tarifa propuesta</span>
+            <span class="revision__propuesta" id="propuesta"></span>
+          </div>
+          <p class="revision__efectiva" id="efectiva"></p>
+          <div class="revision__botones" id="botones">
+            <button type="button" class="boton boton--secundario" id="rechazar" data-i18n>Rechazar</button>
+            <button type="button" class="boton" id="aceptar" data-i18n>Aceptar propuesta</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="aviso aviso--error revision__error oculto" id="error-cobros" role="alert">
+        <strong data-i18n>Ext. 2a · No se pueden consultar los cobros</strong>
+        <span data-i18n>Se informa del error y se mantiene la tarifa anterior.</span>
+      </div>
+      <p class="revision__nota solo-anotacion" data-i18n>Ext. 3a: si se rechaza, se registra la decisión sin modificar la tarifa.</p>
+    </div>
+  </main>
+  <script src="/js/nucleo.js"></script>
+  <script src="/js/i18n/en.js"></script>
+  <script src="/js/i18n/en-gestion.js"></script>
+  <script src="/js/shell.js"></script>
+  <script src="/js/paginas/gestion-ficha.js"></script>
+  <script src="/js/paginas/revision-anual.js"></script>
+</body>
+</html>
