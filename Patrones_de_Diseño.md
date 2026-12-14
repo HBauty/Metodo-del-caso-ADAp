@@ -37,7 +37,7 @@ La trazabilidad de los patrones creacionales, estructurales, de comportamiento y
 
 ## 4. Patrones de persistencia y consistencia
 
-Estos patrones no se tratan en las sesiones 3.1, 3.2 y 3.3. Proceden del catálogo de [patrones de diseño adicionales](Patrones_de_Diseño_Adicionales.md) y se adaptan al diagrama de clases final, que no incluye `UnidadDeTrabajo` ni `Especificacion<T>`.
+Estos patrones son extras, distintos a los vistos en teoría pero que tienen mucha relación con nuestro proyecto.
 
 | Patrón                  | Origen                        | Aplicación en TurbineH                                                                                                                                                                                                                                                                                                                                         | Casos de uso y requisitos                                                                                                                                                                             |
 | ----------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
