@@ -87,6 +87,12 @@ describe("demo build scripts", () => {
     const clientes = await THDemo.api("GET", "/api/gestion/clientes?q=mar");
     assert.ok(Array.isArray(clientes.resultados));
 
+    const bandejaFinanzas = await THDemo.api("GET", "/api/facturacion/bandeja");
+    assert.ok(bandejaFinanzas.conteos.aprobaciones_pendientes > 0);
+    assert.ok(bandejaFinanzas.conteos.facturas_vencidas > 0);
+    assert.ok(bandejaFinanzas.tareas.some((t) => t.tipo === "aprobacion"));
+    assert.ok(bandejaFinanzas.tareas.some((t) => t.tipo === "deuda"));
+
     const conteosPorModulo = {
       facturacion: ["aprobaciones_pendientes", "facturas_vencidas", "pagos_por_conciliar"],
       comunicaciones: ["incidencias_abiertas"],
@@ -94,8 +100,8 @@ describe("demo build scripts", () => {
     };
     for (const [modulo, claves] of Object.entries(conteosPorModulo)) {
       const bandeja = await THDemo.api("GET", "/api/" + modulo + "/bandeja");
-      assert.deepEqual(bandeja.tareas, []);
-      for (const clave of claves) assert.equal(bandeja.conteos[clave], 0);
+      assert.ok(Array.isArray(bandeja.tareas));
+      for (const clave of claves) assert.equal(typeof bandeja.conteos[clave], "number");
     }
   });
 

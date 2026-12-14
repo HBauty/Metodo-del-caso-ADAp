@@ -502,6 +502,69 @@
     return zip([...ficheros, ["facturas.csv", csv]], "facturas_" + desde + "_" + hasta + ".zip");
   }
 
+  function bandeja(ctx) {
+    ctx.exigir("facturas.consultar");
+    const { state, actor, sesion, visible } = ctx;
+    const tareas = [];
+    const solicitudes = lista(state.aprobaciones).filter((s) => s.estado === "PENDIENTE"
+      && (sesion.permisos.includes("aprobaciones.resolver") || s.solicitada_por === actor.id)
+      && visible(s.id_cliente || state.facturas[s.id_factura]?.id_cliente));
+    const vencen = lista(state.facturas).filter((f) => visible(f.id_cliente) && impagada(f)
+      && (vencida(f) || (f.estado_cobro === "PENDIENTE" && f.fecha_vencimiento <= dias(hoy(), 3))));
+    const pagos = tiene(ctx, "cobros.consultar")
+      ? lista(state.cobros).filter((m) => ["PENDIENTE", "DISCREPANCIA"].includes(m.estado_conciliacion)
+        && visible(state.facturas[m.id_factura]?.id_cliente))
+      : [];
+
+    for (const s of solicitudes) {
+      const f = state.facturas[s.id_factura];
+      const cliente = state.clientes[f?.id_cliente || s.id_cliente];
+      if (!cliente) continue;
+      const referenciaSolicitud = f ? referencia(f) : "Suscripción";
+      tareas.push({
+        tipo: "aprobacion", titulo: "Aprobación pendiente · " + referenciaSolicitud,
+        detalle: cliente.nombre_empresa + " · " + s.motivo, resumen: s.motivo, prioridad: 1,
+        enlace: sesion.permisos.includes("aprobaciones.resolver") ? "/aprobaciones.html?id=" + s.id
+          : f ? "/factura.html?id=" + f.id : "/cliente.html?id=" + cliente.id,
+        cliente: cliente.nombre_empresa, fecha: (s.fecha_solicitud || hoy()).slice(0, 10),
+        estado: "PENDIENTE", referencia: referenciaSolicitud,
+      });
+    }
+    for (const f of vencen) {
+      const c = state.clientes[f.id_cliente];
+      const estaVencida = vencida(f);
+      tareas.push({
+        tipo: "deuda", titulo: (estaVencida ? "Factura vencida · " : "Vence pronto · ") + f.numero_factura,
+        detalle: c.nombre_empresa + " · " + f.importe_total + " " + f.moneda + " · " + f.fecha_vencimiento,
+        prioridad: estaVencida ? 1 : 2, enlace: "/factura.html?id=" + f.id,
+        cliente: c.nombre_empresa, fecha: f.fecha_vencimiento,
+        estado: estaVencida ? "VENCIDA" : "VENCE_PRONTO", referencia: f.numero_factura,
+        importe: f.importe_total, moneda: f.moneda,
+      });
+    }
+    for (const m of pagos) {
+      const f = state.facturas[m.id_factura];
+      const cliente = f && state.clientes[f.id_cliente];
+      const referencia = f?.numero_factura || "Pago sin factura";
+      tareas.push({
+        tipo: "conciliacion", titulo: "Pago por conciliar · " + m.importe + " " + m.moneda,
+        detalle: referencia, prioridad: m.estado_conciliacion === "DISCREPANCIA" ? 1 : 2,
+        enlace: "/cobros.html?id=" + m.id, cliente: cliente?.nombre_empresa || null,
+        fecha: m.fecha || hoy(), estado: m.estado_conciliacion, referencia,
+        importe: m.importe, moneda: m.moneda,
+      });
+    }
+    tareas.sort((a, b) => a.prioridad - b.prioridad || b.fecha.localeCompare(a.fecha));
+    return {
+      tareas,
+      conteos: {
+        aprobaciones_pendientes: solicitudes.length,
+        facturas_vencidas: vencen.filter(vencida).length,
+        pagos_por_conciliar: pagos.length,
+      },
+    };
+  }
+
   demo.finanzas = {
     hoy, instante, dias, entreDias, fechaTexto, escribir, normalizar, lista, uuid, tiene, referencia, aprox, centimos, dinero,
     masRecientes, estadoImpagado, impagada, vencida, pausaVigente, resumenCliente, datosCliente, contacto, idioma, obtener,
@@ -514,7 +577,7 @@
       case "aprobaciones": return demo.operaciones.aprobaciones(ctx);
       case "cobros": return demo.operaciones.cobros(ctx);
       case "comprobantes": return demo.operaciones.comprobantes(ctx);
-      case "bandeja": if (ctx.metodo === "GET") return demo.operaciones.bandeja(ctx); break;
+      case "bandeja": if (ctx.metodo === "GET") return bandeja(ctx); break;
       case "exportar": if (ctx.metodo === "GET") return exportar(ctx); break;
     }
     return ctx.error();
