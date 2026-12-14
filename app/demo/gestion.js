@@ -278,6 +278,9 @@
 
   THDemo.register("gestion", (ctx) => {
     const { segmentos, metodo, consulta, pagina, state, visible, error } = ctx;
+    if (segmentos[0] === "bandeja" && metodo === "GET") {
+      return { tareas: [], conteos: { revisiones_pendientes: 0 } };
+    }
     if (segmentos[0] === "clientes" && metodo === "GET" && segmentos.length === 1) {
       const q = normalizar(consulta.get("q"));
       const filas = Object.values(state.clientes)

@@ -86,6 +86,17 @@ describe("demo build scripts", () => {
 
     const clientes = await THDemo.api("GET", "/api/gestion/clientes?q=mar");
     assert.ok(Array.isArray(clientes.resultados));
+
+    const conteosPorModulo = {
+      facturacion: ["aprobaciones_pendientes", "facturas_vencidas", "pagos_por_conciliar"],
+      comunicaciones: ["incidencias_abiertas"],
+      gestion: ["revisiones_pendientes"],
+    };
+    for (const [modulo, claves] of Object.entries(conteosPorModulo)) {
+      const bandeja = await THDemo.api("GET", "/api/" + modulo + "/bandeja");
+      assert.deepEqual(bandeja.tareas, []);
+      for (const clave of claves) assert.equal(bandeja.conteos[clave], 0);
+    }
   });
 
   it("crear y emitir una factura borrador", async () => {

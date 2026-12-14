@@ -33,7 +33,9 @@
   function aprobaciones(ctx) { return listaVacia(ctx); }
   function cobros(ctx) { return listaVacia(ctx); }
   function comprobantes(ctx) { return listaVacia(ctx); }
-  function bandeja(ctx) { return listaVacia(ctx); }
+  function bandeja(ctx) {
+    return { tareas: [], conteos: { aprobaciones_pendientes: 0, facturas_vencidas: 0, pagos_por_conciliar: 0 } };
+  }
 
   function sembrarCobros(state) {
     const cobros = {};
@@ -49,4 +51,10 @@
 
   demo.comunicaciones = { notificarFactura, avisoFactura, intervalo };
   demo.operaciones = { aprobaciones, cobros, comprobantes, bandeja, sembrarCobros };
+  demo.register("comunicaciones", (ctx) => {
+    if (ctx.metodo === "GET" && ctx.segmentos[0] === "bandeja") {
+      return { tareas: [], conteos: { incidencias_abiertas: 0 } };
+    }
+    return ctx.error();
+  });
 })(THDemo);
