@@ -1,3 +1,6 @@
 /* Estilos de la demostración estática (sobre los estilos de producción copiados). */
 body { font-family: system-ui, -apple-system, sans-serif; margin: 0; }
 .oculto { display: none !important; }
+.demo-cuentas { margin-top: 24px; }
+.demo-cuentas__botones { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.demo-cuentas .boton { margin-top: 0; width: 100%; }

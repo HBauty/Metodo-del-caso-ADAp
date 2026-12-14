@@ -54,7 +54,11 @@
   document.addEventListener("th:listo", async () => {
     try {
       original = await TH.api("GET", FC.API + "/" + encodeURIComponent(id || ""));
-      if (!original.acciones.rectificar) throw new Error("Solo se puede rectificar una factura emitida.");
+      if (!original.acciones.rectificar) {
+        // Emitida y no rectificativa: lo que falta es el permiso (facturas.crear_manual), no el estado.
+        const rectificable = original.estado_emision === "EMITIDA" && original.tipo_factura !== "RECTIFICATIVA";
+        throw new Error(rectificable ? "No tienes permiso para esta operación." : "Solo se puede rectificar una factura emitida.");
+      }
     } catch (err) {
       TH.mostrarError(err, $("error-pagina"));
       return;

@@ -62,7 +62,7 @@ a.hoja:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--primario-suave
 .factura__dl dt { font-size: 12px; font-weight: 600; }
 .factura__dl dd { font-size: 13px; }
 .recordatorios { min-height: 394px; display: flex; flex-direction: column; }
-.recordatorios__cabeza { display: flex; align-items: center; gap: 40px; margin-bottom: 8px; }
+.recordatorios__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin-bottom: 8px; }
 .recordatorios__cabeza .tarjeta__titulo { margin: 0; white-space: nowrap; }
 .recordatorios__botones { margin-left: auto; display: flex; gap: 8px; }
 .recordatorios__botones .boton { height: 34px; min-width: 150px; }

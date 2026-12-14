@@ -18,11 +18,11 @@ body.con-anotaciones .solo-anotacion { display: block; }
 .clientes__fecha { width: 200px; }
 .clientes__filtrar { width: 110px; }
 .tabla--clientes { table-layout: fixed; }
-.tabla--clientes th:nth-child(1) { width: 280px; }
+.tabla--clientes th:nth-child(1) { width: 240px; }
 .tabla--clientes th:nth-child(2) { width: 140px; }
 .tabla--clientes th:nth-child(3) { width: 170px; }
 .tabla--clientes th:nth-child(4) { width: 160px; }
-.tabla--clientes th:nth-child(5) { width: 180px; }
+.tabla--clientes th:nth-child(5) { width: 140px; }
 .tabla--clientes td { overflow: hidden; text-overflow: ellipsis; }
 .tabla--clientes td a { color: inherit; }
 .clientes .nota-tabla { margin-top: 26px; }

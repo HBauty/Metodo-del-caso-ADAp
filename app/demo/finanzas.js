@@ -56,7 +56,7 @@
   }
 
   function leerImporte(ctx, entrada, campo, minimo, maximo = 999999999999) {
-    const valor = escribir(entrada);
+    const valor = escribir(entrada).replace(",", "."); // en español el formulario muestra y envía "180,00"
     const decimal = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(valor);
     if (decimal && (decimal[2] || decimal[3]) && !/[1-9]/.test(decimal[3]?.slice(2) || "")) {
       const importe = (Number(decimal[2]) * 100 + Number((decimal[3] || "").padEnd(2, "0").slice(0, 2)))

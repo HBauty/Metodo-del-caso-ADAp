@@ -60,7 +60,7 @@
 
   Object.assign(THDemo, {
     cuentas: cuentas.map(([id]) => id),
-    rolesDemo: cuentas.map(([id, nombre, , rol]) => ({ id, nombre, rol })),
+    rolesDemo: cuentas.map(([id, nombre, alias, rol]) => ({ id, nombre, rol, email: alias + "@turbine.example" })),
     permisos: (rol) => [...(roles.get(rol) || [])].sort(),
     menu,
     clavePublica: "TurbineDemo",

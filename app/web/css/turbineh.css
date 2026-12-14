@@ -166,7 +166,7 @@ dialog.dialogo h2 { margin: 0 0 12px; font-size: 20px; }
 
 /* ---------- Adaptación a tableta y móvil (NFR5) ---------- */
 @media (max-width: 1100px) {
-  .acceso { grid-template-columns: 1fr; }
+  .acceso { grid-template-columns: minmax(0, 1fr); }
   .acceso__marca { padding: 32px; min-height: auto; }
   .acceso__marca small { margin-top: 16px; }
   .acceso__form { padding: 32px; justify-content: center; }

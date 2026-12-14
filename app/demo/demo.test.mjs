@@ -105,6 +105,62 @@ describe("demo build scripts", () => {
     }
   });
 
+  it("fichas de cliente: alta, consulta, edición, notas, pausa, baja y reactivación", async () => {
+    entorno();
+    for (const s of scripts) runInThisContext(leer(s));
+    const THDemo = globalThis.window.THDemo;
+    await THDemo.api("POST", "/api/acceso/iniciar-sesion", { email: "laura.perez@turbine.example", clave: "TurbineDemo" });
+
+    const alta = {
+      razon_social: "QA Hotel S.L.", nombre_empresa: "QA Hotel S.L.", nombre_comercial: "QA Hotel", nif_identificador_fiscal: "B99999999",
+      pais: "España", moneda: "EUR", direccion: "Calle QA 1, 28001 Madrid", fecha_contratacion: "2026-01-01",
+      condiciones_pago_particulares: "Transferencia", idioma_facturacion: "es", etiquetas: [],
+      contactos: [{ nombre: "Ana QA", email: "ana@qa.example", tipo_contacto: "FACTURACION", idioma: "es" }],
+    };
+    const creado = await THDemo.api("POST", "/api/gestion/clientes", alta);
+    const ficha = await THDemo.api("GET", "/api/gestion/clientes/" + creado.id);
+    assert.equal(ficha.nombre_empresa, "QA Hotel S.L.");
+    assert.equal(ficha.ubicacion, "Madrid");
+    assert.equal(ficha.historial.total, 0);
+    await assert.rejects(THDemo.api("POST", "/api/gestion/clientes", alta), { codigo: "nif_duplicado" });
+
+    const editada = await THDemo.api("PATCH", "/api/gestion/clientes/" + creado.id, { version: ficha.version, sector: "Hotel" });
+    assert.equal(editada.sector, "Hotel");
+    await assert.rejects(THDemo.api("PATCH", "/api/gestion/clientes/" + creado.id, { version: ficha.version, sector: "X" }), { codigo: "conflicto_concurrencia" });
+    assert.ok((await THDemo.api("GET", "/api/gestion/clientes/plantilla")).campos.length);
+
+    await THDemo.api("POST", "/api/gestion/clientes/mar-azul/notas", { texto: "Nota de prueba" });
+    assert.equal((await THDemo.api("GET", "/api/gestion/clientes/mar-azul/notas")).resultados.length, 1);
+    assert.ok(Array.isArray((await THDemo.api("GET", "/api/gestion/facturas/fac-rio-verde/notas")).resultados));
+    assert.ok(Array.isArray((await THDemo.api("GET", "/api/gestion/facturas/fac-rio-verde/notas/mencionables")).resultados));
+
+    const ruta = "/api/gestion/suscripciones/suscripcion-mar-azul/";
+    await assert.rejects(THDemo.api("POST", ruta + "pausar", { motivo: "" }), { codigo: "datos_invalidos" });
+    const pausada = await THDemo.api("POST", ruta + "pausar", { motivo: "Reformas", fecha_inicio: "2026-01-01", version: 1 });
+    assert.equal(pausada.estado_suscripcion, "PAUSADA");
+    const reanudada = await THDemo.api("POST", ruta + "reactivar", { version: pausada.version });
+    assert.equal(reanudada.estado_suscripcion, "ACTIVA");
+    assert.equal(reanudada.pausa, null);
+
+    assert.ok((await THDemo.api("GET", "/api/gestion/clientes/rio-verde/deudas")).resultados.length);
+    assert.equal((await THDemo.api("POST", "/api/gestion/clientes/rio-verde/baja", { motivo: "Cierre" })).estado_ficha, "PENDIENTE_BAJA");
+    assert.equal((await THDemo.api("POST", "/api/gestion/clientes/" + creado.id + "/baja", { motivo: "Cierre" })).estado_ficha, "BAJA");
+    assert.equal((await THDemo.api("POST", "/api/gestion/clientes/" + creado.id + "/reactivar", {})).estado_ficha, "ACTIVO");
+
+    await THDemo.api("POST", "/api/acceso/iniciar-sesion", { email: "carlos.diaz@turbine.example", clave: "TurbineDemo" });
+    await assert.rejects(THDemo.api("GET", "/api/gestion/clientes/sierra-nevada"), { codigo: "permiso_denegado" });
+    assert.equal((await THDemo.api("GET", "/api/gestion/clientes/sol")).nombre_empresa, "Apartamentos Sol");
+  });
+
+  it("los importes aceptan la coma decimal del formulario en español", async () => {
+    entorno();
+    for (const s of scripts) runInThisContext(leer(s));
+    const THDemo = globalThis.window.THDemo;
+    await THDemo.api("POST", "/api/acceso/iniciar-sesion", { email: "laura.perez@turbine.example", clave: "TurbineDemo" });
+    const borrador = await THDemo.api("POST", "/api/facturacion/facturas", { id_cliente: "mar-azul", subtotal: "100,50", concepto: "Coma decimal" });
+    assert.equal(borrador.subtotal, "100.50");
+  });
+
   it("crear y emitir una factura borrador", async () => {
     entorno();
     for (const s of scripts) runInThisContext(leer(s));

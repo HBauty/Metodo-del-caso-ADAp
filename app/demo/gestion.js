@@ -276,6 +276,56 @@
     return cliente.suscripcion;
   }
 
+  // CU-03 y FR6: como gestion.fachada.pausar_suscripcion / reactivar_suscripcion.
+  function pausar(ctx, s) {
+    const { cuerpo } = ctx;
+    const errores = {};
+    const motivo = texto(cuerpo.motivo);
+    if (!motivo) errores.motivo = "Campo obligatorio (ext. 3a).";
+    if (!texto(cuerpo.fecha_inicio)) errores.fecha_inicio = "Campo obligatorio (ext. 3a).";
+    if (Object.keys(errores).length) error("datos_invalidos", "Faltan datos obligatorios. Completa motivo y fecha de inicio para continuar.", errores);
+    const inicio = fecha(cuerpo.fecha_inicio, "fecha_inicio");
+    const retorno = fecha(cuerpo.fecha_reactivacion, "fecha_reactivacion", true);
+    if (retorno && retorno <= inicio) error("datos_invalidos", null, { fecha_reactivacion: "Debe ser posterior a la fecha de inicio." });
+    versionar(s, cuerpo.version, true);
+    if (s.estado_suscripcion !== "ACTIVA") error("operacion_no_permitida", "Solo se puede pausar una suscripción activa.");
+    if (s.pausa) error("operacion_no_permitida", "La suscripción ya tiene una pausa programada.");
+    s.pausa = { motivo, fecha_inicio: inicio, fecha_reactivacion_prevista: retorno };
+    if (inicio <= fechaLocal()) Object.assign(s, { estado_suscripcion: "PAUSADA", proxima_emision: null });
+    s.version++;
+    return s;
+  }
+
+  function reanudar(ctx, s) {
+    versionar(s, ctx.cuerpo.version, true);
+    if (!s.pausa || s.estado_suscripcion === "CANCELADA") error("operacion_no_permitida", "La suscripción no tiene ninguna pausa que reanudar.");
+    if (s.estado_suscripcion === "PAUSADA") Object.assign(s, { estado_suscripcion: "ACTIVA", proxima_emision: siguienteMes(fechaLocal()) });
+    s.pausa = null;
+    s.version++;
+    return s;
+  }
+
+  // CU-04: sin deudas, baja lógica; con deudas, PENDIENTE_BAJA (3a). Cancela la suscripción en ambos casos.
+  function baja(ctx, cliente) {
+    if (cliente.estado_ficha === "BAJA") error("operacion_no_permitida", "El cliente ya está dado de baja.");
+    const s = cliente.suscripcion;
+    if (s && s.estado_suscripcion !== "CANCELADA") Object.assign(s, { estado_suscripcion: "CANCELADA", proxima_emision: null, version: s.version + 1 });
+    const deudas = facturasPendientes(ctx.state, cliente.id);
+    const hoy = new Date().toISOString();
+    if (deudas.length) Object.assign(cliente, { estado_ficha: "PENDIENTE_BAJA", fecha_solicitud_baja: cliente.fecha_solicitud_baja || hoy });
+    else Object.assign(cliente, { estado_ficha: "BAJA", fecha_baja_logica: hoy });
+    cliente.version++;
+    const { estado_ficha, fecha_baja_logica = null, fecha_solicitud_baja = null } = cliente;
+    return { estado_ficha, fecha_baja_logica, fecha_solicitud_baja, facturas_pendientes: deudas };
+  }
+
+  function reactivarFicha(ctx, cliente) {
+    if (cliente.estado_ficha !== "BAJA") error("operacion_no_permitida", "Solo se puede reactivar una ficha dada de baja.");
+    versionar(cliente, ctx.cuerpo.version, true);
+    Object.assign(cliente, { estado_ficha: "ACTIVO", fecha_baja_logica: null, fecha_solicitud_baja: null, version: cliente.version + 1 });
+    return ficha(ctx, cliente);
+  }
+
   THDemo.register("gestion", (ctx) => {
     const { segmentos, metodo, consulta, pagina, state, visible, error } = ctx;
     if (segmentos[0] === "bandeja" && metodo === "GET") {
@@ -314,6 +364,38 @@
         .sort((a, b) => a.nombre_empresa.localeCompare(b.nombre_empresa, "es"))
         .map((c) => fila(state, c));
       return pagina(filas);
+    }
+
+    const [recurso, id, accion, extra] = segmentos;
+    if (recurso === "clientes" && segmentos.length === 1 && metodo === "POST") {
+      ctx.exigir("clientes.crear");
+      return guardarFicha(ctx, null);
+    }
+    if (recurso === "clientes" && id === "plantilla" && segmentos.length === 2 && metodo === "GET") {
+      ctx.exigir("clientes.consultar");
+      return THDemo.plantilla;
+    }
+    if (["clientes", "facturas"].includes(recurso) && accion === "notas" && segmentos.length <= 4) {
+      return gestionarNotas(ctx, recurso, id, extra);
+    }
+    if (recurso === "clientes" && id) {
+      const cliente = Object.hasOwn(state.clientes, id) ? state.clientes[id] : error();
+      if (segmentos.length === 2 && metodo === "GET") { ctx.autorizar("clientes.consultar", id); return ficha(ctx, cliente); }
+      if (segmentos.length === 2 && metodo === "PATCH") { ctx.autorizar("clientes.editar", id); return guardarFicha(ctx, cliente); }
+      if (accion === "historial" && segmentos.length === 3 && metodo === "GET") { ctx.autorizar("clientes.consultar", id); return historial(ctx, cliente); }
+      if (accion === "reactivar" && segmentos.length === 3 && metodo === "POST") { ctx.autorizar("clientes.crear", id); return reactivarFicha(ctx, cliente); }
+      if (accion === "deudas" && segmentos.length === 3 && metodo === "GET") {
+        ctx.autorizar("clientes.baja", id);
+        return { resultados: facturasPendientes(state, id) };
+      }
+      if (accion === "baja" && segmentos.length === 3 && metodo === "POST") { ctx.autorizar("clientes.baja", id); return baja(ctx, cliente); }
+      if (accion === "acuerdo" && segmentos.length <= 4) return acuerdo(ctx, cliente, extra);
+    }
+    if (recurso === "suscripciones" && segmentos.length === 3 && metodo === "POST") {
+      const cliente = Object.values(state.clientes).find((c) => c.suscripcion?.id === id) || error();
+      ctx.autorizar("suscripciones.pausar", cliente.id);
+      if (accion === "pausar") return pausar(ctx, cliente.suscripcion);
+      if (accion === "reactivar") return reanudar(ctx, cliente.suscripcion);
     }
     return error();
   });
