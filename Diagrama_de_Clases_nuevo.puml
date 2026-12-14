@@ -16,7 +16,7 @@ skinparam ranksep 32
 skinparam padding 1
 hide empty members
 
-title TurbineH - Diagrama de clases con patrones (vista simplificada)
+title TurbineH - Diagrama de clases final con patrones (vista simplificada)
 
 package "Acceso y usuarios" {
   interface IAcceso <<Facade>> #DBEAFE {
@@ -114,6 +114,7 @@ package "Gestión de clientes" {
     - estado: EstadoSuscripcion
     - proximaEmision: Date [0..1]
     - pausas: List<PausaSuscripcion>
+    - version: Integer
     + pausar(motivo, inicio, retornoPrevisto [0..1])
     + reactivar(fecha)
     + cancelar(fecha, motivo, actor)
@@ -130,11 +131,11 @@ package "Gestión de clientes" {
 package "Facturación" {
   interface IFacturacion <<Facade>> #FCE7F3 {
     + prepararBorrador(actor, datos): UUID
-    + editarBorrador(actor, idFactura, cambios)
+    + editarBorrador(actor, idFactura, cambios, version)
     + previsualizar(actor, idFactura): Binary
     + emitir(actor, idFactura): UUID
     + emitirProgramada(idSuscripcion, periodo): UUID
-    + resolverExcepcion(actor, idSolicitud, decision, motivo)
+    + resolverExcepcion(actor, idSolicitud, decision, motivo, version)
     + conciliarMovimientos(desde, hasta)
     + exportarPeriodo(actor, periodo): Binary
     .. IConsultaDeudas (FR25) ..
@@ -178,6 +179,7 @@ package "Facturación" {
     - estadoEmision: EstadoEmision
     - estadoCobro: EstadoCobro
     - seguimientoPausadoHasta: Date [0..1]
+    - version: Integer
     / diferenciaPendiente: Boolean
     + editar(cambios)
     + emitir(datosEmision, pdf)
@@ -199,6 +201,7 @@ package "Facturación" {
     - estado: EstadoSolicitud
     - solicitadaPor: Usuario
     - resueltaPor: Usuario [0..1]
+    - version: Integer
     + resolver(actor, decision, motivo)
   }
   class Documento <<inmutable>> #FEF3C7 {
@@ -293,6 +296,37 @@ package "Comunicaciones y trabajos" {
   }
 }
 
+package "Persistencia y auditoría" {
+  interface "Repositorio<T>" as Repositorio <<Repository>> #F1F5F9 {
+    + obtener(id): T
+    + agregar(entidad: T)
+    + iterar(filtro, alcance): IteradorPaginado<T>
+    .. Optimistic Offline Lock ..
+    + guardar(entidad: T, versionLeida: Integer)
+    .. implementaciones SQL (usan IPersistencia) ..
+    RepositorioClientes
+    RepositorioSuscripciones
+    RepositorioFacturas
+    RepositorioMovimientos
+  }
+  class ConflictoConcurrencia <<excepción>> #F1F5F9
+  interface RegistroAuditoria <<Audit Log>> #F1F5F9 {
+    + registrar(entrada: EntradaAuditoria)
+    + consultar(filtro): IteradorPaginado<EntradaAuditoria>
+  }
+  class EntradaAuditoria <<inmutable>> #F1F5F9 {
+    - id: UUID
+    - actor: UUID
+    - accion: String
+    - entidad: String
+    - idEntidad: UUID
+    - ocurridoEn: DateTime
+    - detalle: String
+    - hashAnterior: String
+    - hash: String
+  }
+}
+
 IAcceso -[hidden]right- IGestion
 IGestion .> IFacturacion : deudas en la baja
 
@@ -309,7 +343,6 @@ Administrador <|-- Superadministrador : hereda de
 Lector "0..*" - "0..*" Cliente : cartera
 Lector "0..1" <-- "0..*" Cliente : responsable
 
-IGestion ..> IteradorPaginado : recorre clientes
 Cliente "1" - "0..*" Suscripcion : acuerdos
 Suscripcion "1" -- "0..*" RevisionAnual : revisión
 
@@ -319,7 +352,6 @@ CoordinadorEmision ..> Factura : confirma emisión
 CoordinadorEmision ..> IComunicaciones : prepara aviso
 IFacturacion ..> FacturaBuilder : prepara
 IFacturacion ..> EstrategiaCalculoFactura : calcula
-IFacturacion ..> IteradorPaginado : lista y exporta
 FacturaBuilder -[hidden]down- EstrategiaCalculoFactura
 FacturaBuilder ..> Factura : construye
 Cliente "1" -- "0..*" Factura : facturas
@@ -361,12 +393,24 @@ Trabajador ..> PublicadorEventos : despacha
 IFacturacion <.. ComandoTrabajo : emisión
 IComunicaciones <.. ComandoTrabajo : envío
 
+IGestion ..> Repositorio : clientes y suscripciones
+IFacturacion ..> Repositorio : facturas y movimientos
+Repositorio ..> IteradorPaginado : crea
+Repositorio ..> ConflictoConcurrencia : lanza
+IAcceso ..> RegistroAuditoria : registra
+IGestion ..> RegistroAuditoria : registra
+IFacturacion ..> RegistroAuditoria : registra
+RegistroAuditoria --> "0..*" EntradaAuditoria : solo inserción
+
 legend bottom
-  <b>Patrones:</b> Builder, Strategy, State, Singleton, Composite, Facade, Proxy, Adapter, Abstract Factory, Observer, Command, Iterator y Mediator.
+  <b>Patrones:</b> Builder, Strategy, State, Singleton, Composite, Facade, Proxy, Adapter, Abstract Factory, Observer, Command, Iterator, Mediator,
+  Repository, Optimistic Offline Lock y Audit Log.
   <b>Permisos (Composite):</b> cada rol tiene un grupo base. El del Administrador contiene el del Lector y el del Superadministrador
   el del Administrador. Se pueden añadir permisos sueltos, como la facturación manual (FR16). Un Usuario sin rol es un alta pendiente (CU-00).
   <b>Emisión:</b> valida datos fiscales, permisos y aprobación vigente. Número, factura, PDF, auditoría y trabajo de envío se guardan
   en una transacción y el trabajador envía tras confirmarla. El cobro y PagoConfirmado se guardan juntos.
+  <b>Persistencia:</b> las fachadas acceden a los datos mediante la interfaz Repositorio, cuyas implementaciones SQL usan IPersistencia.
+  Cliente, Suscripción, Factura y SolicitudAprobacion llevan version (Optimistic Offline Lock).
   <b>Enumeraciones</b>
   EstadoCuenta = PENDIENTE, ACTIVA, SUSPENDIDA, BAJA · EstadoFicha = ACTIVO, PENDIENTE_BAJA, BAJA
   EstadoSuscripcion = ACTIVA, PAUSADA, CANCELADA · DecisionRevision = PENDIENTE, ACEPTADA, RECHAZADA, AJUSTADA
@@ -380,5 +424,7 @@ legend bottom
   · El pago se concilia si coincide en moneda e importe exacto. Si no, queda en DISCREPANCIA y se conserva la deuda.
   · La pausa de suscripción detiene las nuevas cuotas. La pausa de seguimiento y la suspensión manual detienen los recordatorios.
   · Los trabajos de la cola tienen clave de idempotencia. Un fallo de entrega confirmado abre una incidencia (CU-17).
+  · guardar() solo actualiza si la versión leída coincide y la incrementa. Si no, lanza ConflictoConcurrencia y se rechaza (NFR8).
+  · La auditoría es de solo inserción. Cada EntradaAuditoria es inmutable y guarda el hash de la anterior (NFR13).
 endlegend
 @enduml
