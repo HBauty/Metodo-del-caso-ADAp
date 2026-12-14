@@ -181,6 +181,29 @@ describe("demo build scripts", () => {
     assert.ok(emitida.numero_factura);
   });
 
+  it("comprobante desde el detalle de factura (CU-15)", async () => {
+    entorno();
+    for (const s of scripts) runInThisContext(leer(s));
+    const THDemo = globalThis.window.THDemo;
+    await THDemo.api("POST", "/api/acceso/iniciar-sesion", { email: "laura.perez@turbine.example", clave: "TurbineDemo" });
+
+    const clientes = await THDemo.api("GET", "/api/facturacion/comprobantes/clientes");
+    assert.ok(clientes.resultados.length);
+    const ctx = await THDemo.api("GET", "/api/facturacion/comprobantes/contexto?factura=fac-alameda");
+    assert.equal(ctx.factura.id, "fac-alameda");
+    assert.equal(ctx.tipo, "COBRO");
+    const q = "cliente=" + ctx.cliente.id + "&tipo=" + ctx.tipo;
+    const ops = await THDemo.api("GET", "/api/facturacion/comprobantes/operaciones?" + q);
+    assert.ok(ops.resultados.some((op) => op.id_operacion === ctx.operacion));
+    const vista = await THDemo.api("GET", "/api/facturacion/comprobantes/vista-previa?" + q + "&operacion=" + ctx.operacion);
+    assert.equal(vista.confirmada, true);
+    const r = await THDemo.api("POST", "/api/facturacion/comprobantes", { cliente: ctx.cliente.id, tipo: ctx.tipo, operacion: ctx.operacion });
+    assert.ok(await THDemo.api("GET", r.pdf));
+
+    const sinConfirmar = { cliente: "sol", tipo: "COBRO", operacion: "mov-sol" };
+    await assert.rejects(THDemo.api("POST", "/api/facturacion/comprobantes", sinConfirmar), (e) => e.codigo === "operacion_sin_confirmar");
+  });
+
   it("control de versiones rechaza datos en conflicto", async () => {
     entorno();
     for (const s of scripts) runInThisContext(leer(s));

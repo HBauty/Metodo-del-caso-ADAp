@@ -193,7 +193,7 @@
     return detalleIncidencia(state, incidencia);
   }
 
-  demo.operaciones = { bandeja, sembrarCobros, comprobantes: () => ({ resultados: [], total: 0 }) };
+  demo.operaciones = { bandeja, sembrarCobros };
   demo.register("comunicaciones", (ctx) => {
     const { segmentos, metodo, error } = ctx;
     if (segmentos[0] === "bandeja" && metodo === "GET") return bandeja(ctx);

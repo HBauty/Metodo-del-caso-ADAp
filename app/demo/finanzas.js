@@ -701,6 +701,122 @@
     };
   }
 
+  // CU-15 · pantalla 20: misma forma de respuesta que facturacion/comprobantes/servicio.py.
+  const COBRO_FACTURA = { PAGADA: "Pagada", PENDIENTE: "Pendiente de cobro", VENCIDA: "Vencida", INCOBRABLE: "Incobrable" };
+  const COBRO_ESTADO = { CONCILIADO: "Cobrado (confirmado)", DISCREPANCIA: "Diferencia pendiente (sin confirmar)", PENDIENTE: "Pendiente de conciliación (sin confirmar)" };
+  const ENTREGA_ESTADO = { ENTREGADA: "Entregada (confirmada)", ENVIADA: "Enviada (entrega sin confirmar)", PENDIENTE: "Pendiente de envío", FALLIDA: "Entrega fallida" };
+  const sufijo = (texto) => String(texto || "").slice(5).replace("-", "");
+
+  function operacionesComprobante(state, idCliente, tipo) {
+    const facturas = lista(state.facturas).filter((f) => f.id_cliente === idCliente && f.estado_emision !== "BORRADOR");
+    const deCliente = (idFactura) => state.facturas[idFactura]?.id_cliente === idCliente;
+    if (tipo === "FACTURA") {
+      return facturas.sort(masRecientes("fecha_emision")).map((f) => ({
+        tipo, id_operacion: f.id, referencia: f.numero_factura, fecha: f.fecha_emision, fecha_texto: fechaTexto(f.fecha_emision),
+        estado: f.estado_emision, estado_texto: f.estado_emision === "ANULADA" ? "Anulada" : "Emitida · " + (COBRO_FACTURA[f.estado_cobro] || f.estado_cobro),
+        confirmada: true, importe: f.importe_total, moneda: f.moneda, numero_factura: f.numero_factura, id_factura: f.id,
+        detalles: [["Concepto", f.concepto], ["Vencimiento", fechaTexto(f.fecha_vencimiento)]],
+      }));
+    }
+    if (tipo === "COBRO") {
+      return lista(state.cobros).filter((m) => deCliente(m.id_factura)).sort(masRecientes("fecha")).map((m) => {
+        const f = state.facturas[m.id_factura];
+        return {
+          tipo, id_operacion: m.id, referencia: "COB-" + m.fecha.slice(0, 4) + "-" + sufijo(m.fecha.slice(0, 10)) + "-" + (f.numero_factura?.split("-").pop() || m.id_externo.slice(-4).toUpperCase()),
+          fecha: m.fecha.slice(0, 10), fecha_texto: fechaTexto(m.fecha), estado: m.estado_conciliacion, estado_texto: COBRO_ESTADO[m.estado_conciliacion],
+          confirmada: m.estado_conciliacion === "CONCILIADO", importe: m.importe, moneda: m.moneda, numero_factura: f.numero_factura, id_factura: f.id,
+          detalles: [["Origen", m.pasarela], ["Id. del movimiento", m.id_externo]],
+        };
+      });
+    }
+    if (tipo === "NOTIFICACION") {
+      return lista(state.notificaciones).filter((n) => deCliente(n.id_factura)).sort(masRecientes("fecha_entrega")).map((n) => {
+        const f = state.facturas[n.id_factura];
+        const fecha = String(n.fecha_entrega || hoy()).slice(0, 10);
+        return {
+          tipo, id_operacion: n.id, referencia: "NOT-" + fecha.slice(0, 4) + "-" + sufijo(fecha) + "-" + n.id.slice(-4).toUpperCase(),
+          fecha, fecha_texto: fechaTexto(fecha), estado: n.estado_entrega, estado_texto: ENTREGA_ESTADO[n.estado_entrega] || n.estado_entrega,
+          confirmada: n.estado_entrega === "ENTREGADA", importe: null, moneda: null, asunto: "Factura " + (f.numero_factura || ""),
+          numero_factura: f.numero_factura, id_factura: f.id, detalles: [["Destinatario", n.destinatario], ["Tipo de aviso", n.tipo]],
+        };
+      });
+    }
+    return null;
+  }
+
+  function prepararComprobante(ctx, idCliente, tipo, idOperacion) {
+    tipo = String(tipo || "").toUpperCase();
+    const c = ctx.state.clientes[idCliente];
+    if (!c) ctx.error("operacion_inexistente", "El cliente no existe.");
+    ctx.autorizar("comprobantes.generar", c.id);
+    const ops = operacionesComprobante(ctx.state, c.id, tipo);
+    if (!ops) ctx.error("datos_invalidos", "Tipo de operación no válido.", { tipo: ["FACTURA", "COBRO", "NOTIFICACION"] });
+    const datos = ops.find((op) => op.id_operacion === idOperacion);
+    if (!datos) ctx.error("operacion_inexistente", "Operación inexistente. No se genera el comprobante."); // 2a
+    return { ...datos, cliente: datosCliente(c) };
+  }
+
+  const sinDetalles = ({ detalles, ...resto }) => resto;
+
+  function rutaComprobantes(ctx) {
+    const { state, metodo, segmentos, consulta, cuerpo } = ctx;
+    const [, accion, sub] = segmentos;
+    ctx.exigir("comprobantes.generar");
+    if (metodo === "GET" && accion === "clientes") {
+      const conOperaciones = new Set(lista(state.facturas).filter((f) => f.estado_emision !== "BORRADOR").map((f) => f.id_cliente));
+      const filas = lista(state.clientes).filter((c) => conOperaciones.has(c.id) && ctx.visible(c.id))
+        .sort((a, b) => a.nombre_empresa.localeCompare(b.nombre_empresa)).map(datosCliente);
+      return { resultados: filas, siguiente: null };
+    }
+    if (metodo === "GET" && accion === "operaciones") {
+      const id = consulta.get("cliente");
+      if (!state.clientes[id]) ctx.error("operacion_inexistente", "El cliente no existe.");
+      ctx.autorizar("comprobantes.generar", id);
+      const ops = operacionesComprobante(state, id, String(consulta.get("tipo") || "").toUpperCase());
+      if (!ops) ctx.error("datos_invalidos", "Tipo de operación no válido.");
+      return { resultados: ops.map(sinDetalles), siguiente: null };
+    }
+    if (metodo === "GET" && accion === "contexto") {
+      const f = state.facturas[consulta.get("factura")];
+      if (!f) ctx.error("operacion_inexistente", "Operación inexistente. No se genera el comprobante.");
+      ctx.autorizar("comprobantes.generar", f.id_cliente);
+      const cobro = lista(state.cobros).filter((m) => m.id_factura === f.id && m.estado_conciliacion === "CONCILIADO").sort(masRecientes("fecha"))[0];
+      return {
+        cliente: datosCliente(state.clientes[f.id_cliente]),
+        factura: { id: f.id, numero_factura: f.numero_factura, estado_emision: f.estado_emision },
+        tipo: cobro ? "COBRO" : "FACTURA", operacion: cobro ? cobro.id : f.id,
+      };
+    }
+    if (metodo === "GET" && accion === "vista-previa") {
+      return sinDetalles(prepararComprobante(ctx, consulta.get("cliente"), consulta.get("tipo"), consulta.get("operacion")));
+    }
+    if (metodo === "POST" && !accion) {
+      const datos = prepararComprobante(ctx, cuerpo.cliente, cuerpo.tipo, cuerpo.operacion);
+      if (!datos.confirmada) ctx.error("operacion_sin_confirmar", "Cobro o entrega sin confirmar: no se permite afirmar que se ha cobrado o entregado."); // 3a
+      const id = uuid();
+      const documento = {
+        titulo: "COMPROBANTE", nombre: "comprobante-" + datos.referencia + ".pdf",
+        lineas: [
+          datos.referencia, "", "Cliente: " + [datos.cliente.razon_social, datos.cliente.nif].filter(Boolean).join(" · "),
+          "Fecha: " + datos.fecha_texto, "Estado: " + datos.estado_texto,
+          ...(datos.importe ? ["Importe: " + datos.importe + " " + datos.moneda] : []),
+          ...datos.detalles.map(([k, v]) => k + ": " + v), "", "Generado por " + ctx.actor.nombre + " · " + fechaTexto(hoy()),
+        ],
+      };
+      state.comprobantes[id] = { id, id_cliente: datos.cliente.id, documento, fecha_generacion: new Date().toISOString() };
+      return {
+        id, id_documento: id, sha256: null, fecha_generacion: state.comprobantes[id].fecha_generacion, nombre_archivo: documento.nombre,
+        pdf: "/api/facturacion/comprobantes/" + id + "/pdf", datos: sinDetalles(datos),
+      };
+    }
+    if (metodo === "GET" && sub === "pdf") {
+      const comprobante = obtener(ctx, state.comprobantes, accion, "Comprobante no encontrado");
+      ctx.autorizar("comprobantes.generar", comprobante.id_cliente);
+      return crearPdf(comprobante.documento);
+    }
+    return ctx.error();
+  }
+
   demo.finanzas = {
     hoy, instante, dias, entreDias, fechaTexto, escribir, normalizar, lista, uuid, tiene, referencia, aprox, centimos, dinero,
     masRecientes, estadoImpagado, impagada, vencida, pausaVigente, resumenCliente, datosCliente, contacto, idioma, obtener,
@@ -712,7 +828,7 @@
       case "facturas": return rutaFacturas(ctx);
       case "aprobaciones": return rutaAprobaciones(ctx);
       case "cobros": return rutaCobros(ctx);
-      case "comprobantes": return demo.operaciones.comprobantes(ctx);
+      case "comprobantes": return rutaComprobantes(ctx);
       case "bandeja": if (ctx.metodo === "GET") return bandeja(ctx); break;
       case "exportar": if (ctx.metodo === "GET") return exportar(ctx); break;
     }
