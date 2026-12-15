@@ -308,9 +308,9 @@ Hugo, Ángel, Aquiles, Rubén, Jose, Gabriel y Francisco.
 Se hará un único sprint desde el 6/12 hasta la fecha de entrega 15/12
 
 ### Tareas generales para todo el sprint
- - [x] Diseñar la interfaz gráfica *(Aquiles, Hugo, Jose y Rubén)*
- - [x] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Francisco y Gabriel)*
- - [x] Boceto del manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
+ - [x] Diseñar la interfaz gráfica *(Hugo, Aquiles, Hugo, Rubén y Jose)*
+ - [x] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Gabriel y Francisco)*
+ - [x] Boceto del manual de usuario *(Hugo, Aquiles, Rubén y Jose)*
 
 ### Sesión de trabajo 10/12
 
@@ -321,8 +321,8 @@ Hugo, Aquiles, Gabriel, Rubén, Francisco.
 1h y 45 minutos
 
 ### Tareas
-- [x] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
-- [x] Crear patrones diseño *(Gabriel, Francisco)*
+- [x] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles y Rubén)*
+- [x] Crear patrones diseño *(Gabriel y Francisco)*
 
 ### Sesión de trabajo 13/12
 Ángel, Aquiles, Gabriel
@@ -331,7 +331,7 @@ Hugo, Aquiles, Gabriel, Rubén, Francisco.
 2h
 
 ### Tareas
-- [x] Revisar patrones de uso *(Ángel, Gabriel)*
+- [x] Revisar patrones de diseño *(Ángel y Gabriel)*
 - [x] Manual de usuario final *(Ángel)*
 
 ### Sesión de trabajo 14/12
@@ -343,10 +343,11 @@ Hugo, Ángel, Aquiles, Rubén, Jose, Gabriel y Francisco.
 3h
 
 ### Tareas
-- [x] Revisión manual de usuario *(Ángel y Aquiles)*
-- [x] Presentación *(Ángel, Grabriel)*
+- [x] Revisar manual de usuario *(Ángel y Aquiles)*
+- [x] Presentación *(Ángel y Gabriel)*
+- [x] Cambiar patrones de diseño tras la revisión *(Francisco)*
 - [x] Demo de la aplicación *(Francisco)*
-- [x] testeo de aplicación *(Jose)*
+- [x] Testeo de la aplicación *(Jose)*
 
 ### Sprint review
 Se han completado todas las tareas previstas y, gracias a la buena organización del equipo, se ha dispuesto de tiempo adicional para preparar y realizar una demostración de la aplicación.
