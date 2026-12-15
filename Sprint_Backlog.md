@@ -310,7 +310,7 @@ Se hará un único sprint desde el 6/12 hasta la fecha de entrega 15/12
 ### Tareas generales para todo el sprint
  - [x] Diseñar la interfaz gráfica *(Aquiles, Hugo, Jose y Rubén)*
  - [x] Crear el documento con los patrones de diseño y el nuevo diagrama de clases con dichos patrones incorporados *(Ángel, Francisco y Gabriel)*
- - [x] Manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
+ - [x] Boceto manual de usuario *(Aquiles, Hugo, Jose y Rubén)*
 
 ### Sesión de trabajo 10/12
 
@@ -323,3 +323,62 @@ Hugo, Aquiles, Gabriel, Rubén, Francisco.
 ### Tareas
 - [x] Revisar la interfaz que cumpla los casos de uso *(Hugo, Aquiles, Rubén)*
 - [x] Crear patrones diseño *(Gabriel, Francisco)*
+
+### Sesión de trabajo 13/12
+Ángel, Aquiles, Gabriel
+
+### Duración
+2h
+
+### Tareas
+- [x] Revisar patrones de uso *(Ángel, Gabriel)*
+- [x] Manual de usuario final *(Ángel)*
+
+### Sesión de trabajo 14/12
+
+### Asistentes
+Hugo, Ángel, Aquiles, Rubén, Jose, Gabriel y Francisco.
+
+### Duración
+3h
+
+### Tareas
+- [x] Revisión manual de usuario *(Ángel y Aquiles)*
+- [x] Presentación *(Ángel, Grabriel)*
+- [x] Demo de la aplicación *(Francisco)*
+- [x] testeo de aplicación *(Jose)*
+
+### Sprint review
+Se han completado todas las tareas previstas y, gracias a la buena organización del equipo, se ha dispuesto de tiempo adicional para preparar y realizar una demostración de la aplicación.
+
+### Sprint retrospective (Conclusión final)
+
+#### Aspectos positivos
+
+- Comunicación fluida entre los integrantes del equipo.
+- Reparto equitativo de las tareas y responsabilidades.
+- Asignación temprana de las tareas.
+- Flexibilidad para organizar las sesiones de trabajo.
+- Apoyo mutuo ante las dificultades técnicas.
+- Complementariedad de los distintos perfiles académicos del equipo.
+- Mayor comodidad y facilidad de coordinación mediante el trabajo telemático.
+- Aprovechamiento de la experiencia adquirida durante el proyecto.
+- Finalización de todas las tareas previstas e incluso elaboración de una demo de la aplicación.
+
+#### Dificultades encontradas
+
+- Acumulación de exámenes y entregas de otros proyectos.
+- Dificultad para coordinar las reuniones presenciales.
+- Escasa libertad creativa durante el diseño de la interfaz gráfica en Penpot, debido al elevado grado de definición previa del proyecto.
+
+#### Conclusión final
+
+La metodología Scrum ha permitido agilizar el desarrollo del proyecto,
+facilitando un reparto equitativo de las tareas y una rápida adaptación
+a las dificultades encontradas.
+
+La diversidad de perfiles académicos (distintas menciones), la flexibilidad y el apoyo mutuo
+han favorecido el trabajo en equipo. A pesar de las dificultades para
+compaginar el proyecto con otras obligaciones académicas, hemos
+conseguido completar todas las tareas previstas e incluso elaborar
+una demo de la aplicación.
